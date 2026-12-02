@@ -37,6 +37,10 @@ ZL_USER=$(sed -n 's/^ZL_USER=\([a-z_][a-z0-9_-]*\)$/\1/p' "$CONF" | head -1)
 HOME_DIR=$(getent passwd "$ZL_USER" | cut -d: -f6)
 JSON=${ZL_THEME_JSON:-$HOME_DIR/.config/zerolayer/theme.json}
 [[ -f $JSON ]] || die "no hay $JSON (cambia de tema una vez o ejecuta «zerolayer theme»)"
+# Huella del tema al empezar: si cambia mientras se aplica (la regeneración tarda ~1 min y systemd
+# no relanza el servicio por un cambio ocurrido con él en marcha), se vuelve a aplicar al acabar.
+START_SUM=$(sha256sum "$JSON" | cut -c1-64)
+REEXEC=${ZL_BOOT_REEXEC:-0}
 
 # ---------- tema validado ----------
 declare -A C
@@ -257,4 +261,9 @@ if ((!DRY)); then
   vivo=$( { sha256sum "$PLY/logo.png" "$SDDM/Main.qml" 2>/dev/null || true; } | cut -c1-16 | tr -d '\n')
   printf '%s' "${huella%%-*}:${C[id]}:$vivo" >"$aplicado"
   log "aplicado ${C[id]}"
+fi
+
+if ((!DRY)) && ((REEXEC < 5)) && [[ $(sha256sum "$JSON" | cut -c1-64) != "$START_SUM" ]]; then
+  log "el tema cambió mientras se aplicaba; vuelvo a aplicarlo"
+  ZL_BOOT_REEXEC=$((REEXEC + 1)) exec "$0" "$@"
 fi
