@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "zerolayer.music",
+  "name": "ZerØLayer Music",
+  "version": "1.0.0",
+  "author": "ZerØLayer",
+  "license": "MIT",
+  "description": "Now playing in the ZERØ Dot style: pixelated cover art, controls, progress, synced lyrics from LRCLIB (only while the panel is open, can be turned off) and a 10-band dot equalizer on EasyEffects.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "ZerØ Music",
+    "description": "What's playing (MPRIS) with cover, synced lyrics and a dot equalizer.",
+    "category": "Media",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

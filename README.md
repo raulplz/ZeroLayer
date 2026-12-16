@@ -40,6 +40,7 @@ git clone https://github.com/raulplz/ZeroLayer.git ~/.local/share/zerolayer
 | `brave` | no | Brave más limpio: pestañas verticales plegadas, nueva pestaña Frost con solo el reloj, sin botones de Leo/Wallet/Rewards/News y ahorro de memoria. Brave debe estar cerrado. |
 | `lock` | no | Pantalla de bloqueo ZERØ Dot: plugin `zerolayer.lock` del shell de Omarchy (derivado de `omarchy.lock`, MIT) con el Ø de puntos, la hora en Departure Mono, «dispositivo // distro» y una caja de contraseña TTY de 1 px, a píxel exacto y con la paleta del tema. Desactiva `omarchy.lock` y otros bloqueos activos y los reactiva al desinstalar. |
 | `wifi` | no | Wifi ZERØ Dot en la barra de Omarchy: plugin `zerolayer.wifi`, propio (MIT), con las redes y su señal en puntos, la clave en la misma fila, desconectar, olvidar y wifi on/off. Ocupa el sitio de `omarchy.network` en la barra y lo devuelve al desinstalar. Usa NetworkManager. |
+| `music` | no | Música ZERØ Dot en la barra de Omarchy: plugin `zerolayer.music`, propio (MIT), con lo que suena (MPRIS), la portada pixelada, la letra sincronizada de LRCLIB y un ecualizador de 10 bandas en puntos sobre EasyEffects. |
 | `serpantinum` | no | Escritorio para [Serpantinum](https://github.com/ilyamiro/serpantinum): notas `.md`, chats destacados de Claude Code o Codex, tu GitHub, espectro de audio «hacker» y widgets solo en escritorios vacíos. Requiere Serpantinum instalado. |
 | `shell` | no | Shell ZerØ (experimental): barra, widgets de escritorio, notificaciones y OSD propios en Quickshell, a píxel exacto. Instalarlo no lo activa; se cambia con `zerolayer shell on` y se vuelve con `zerolayer shell off` (ver «Shell ZerØ»). |
 
@@ -263,6 +264,26 @@ Teclas: ↑/↓ (o j/k) elegir, Enter conectar, `b` buscar, `d` desconectar, `x`
 **Solo el wifi, sin ZerØLayer.** El plugin no depende del resto: copia `modules/wifi/` (sin `module.sh`) a `~/.config/omarchy/plugins/zerolayer.wifi/`, actívalo con `omarchy plugin enable zerolayer.wifi` y ponlo en la barra con `omarchy bar put zerolayer.wifi`.
 
 La clave de una red nueva llega a `nmcli` como argumento mientras se conecta, como con `nmcli dev wifi connect … password …`. Si la conexión falla, el perfil que se acababa de crear se borra para que no quede uno roto.
+
+## Música (módulo `music`)
+
+Lo que suena en cualquier reproductor con MPRIS (Spotify, cliamp, mpv, el navegador…), en la barra del shell de Omarchy: el icono y el título, y al pulsar un panel con la portada pixelada en color, los controles, el progreso (se puede pinchar para saltar), la letra y un ecualizador de 10 bandas en puntos. El botón central de la barra pausa sin abrir el panel.
+
+```bash
+zerolayer install music                                    # lo instala, lo activa y lo pone a la derecha
+omarchy-shell zerolayer.music toggle                       # para un atajo de teclado
+omarchy bar set zerolayer.music lyrics false --json        # sin letras: no se conecta a nada
+omarchy bar set zerolayer.music radio "Mi lista"           # botón de radio: esa lista de cliamp, aleatoria
+zerolayer uninstall music
+```
+
+- **Letra:** viene de [LRCLIB](https://lrclib.net) (abierta y sin cuenta). Se pide solo con el panel abierto, una vez por canción, y se guarda mientras dura la sesión. Los artistas de `instrumentalArtists` (por defecto C418) no se consultan.
+- **Ecualizador:** usa `shell/eq.py` sobre EasyEffects, el mismo que el shell ZerØ, y comparte su estado (`~/.local/state/zerolayer/eq.json`). Sin EasyEffects, la pestaña no aparece.
+- **Portada:** la del reproductor; si no hay (archivos locales en cliamp), el `cover.png` de la carpeta de la canción.
+- **Teclas:** espacio pausa, ←/→ cinco segundos, `n`/`p` siguiente y anterior, `t` letra, `e` ecualizador, Esc cerrar.
+- **Ajustes:** `title false` deja solo el icono en la barra y `maxChars` limita el título (28 por defecto).
+
+**Solo la música, sin ZerØLayer.** Copia `modules/music/` (sin `module.sh`) a `~/.config/omarchy/plugins/zerolayer.music/`, y también `shell/eq.py` y `shell/lanzar.sh` si quieres el ecualizador. Después `omarchy plugin enable zerolayer.music` y `omarchy bar put zerolayer.music`.
 
 ## Arranque con tema (módulo `boot`)
 

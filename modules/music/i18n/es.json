@@ -1,0 +1,18 @@
+{
+  "title": "música",
+  "playing": "sonando",
+  "paused": "en pausa",
+  "watching": "viendo",
+  "nothing": "nada sonando",
+  "radio": "radio",
+  "lyrics": "letra",
+  "equalizer": "ecualizador",
+  "lyricsSearching": "buscando la letra…",
+  "instrumental": "instrumental",
+  "noLyrics": "sin letra para esta canción",
+  "lyricsOff": "letras desactivadas",
+  "on": "on",
+  "off": "off",
+  "keys": "espacio pausa · ←→ 5 s · n/p pasar · t letra · e eq",
+  "keysNoEq": "espacio pausa · ←→ 5 s · n/p siguiente/anterior"
+}

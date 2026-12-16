@@ -2,6 +2,7 @@ pragma Singleton
 // ZerØ shell · lo que suena (MPRIS: Spotify, cliamp, mpv, el navegador…), su letra y el ecualizador.
 //   letra: LRCLIB (lrclib.net, abierta y sin cuenta), sincronizada si la hay; se pide una vez por canción.
 //   ecualizador: eq.py sobre EasyEffects; el estado se lee de ~/.local/state/zerolayer/eq.json.
+// La misma lógica está en modules/music/Player.qml (el plugin zerolayer.music): si cambias una, cambia la otra.
 import QtQuick
 import Quickshell
 import Quickshell.Io
