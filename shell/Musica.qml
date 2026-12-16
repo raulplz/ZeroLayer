@@ -29,7 +29,15 @@ Singleton {
     readonly property string titulo: hay ? jugador.trackTitle : ""
     readonly property string artista: hay ? (jugador.trackArtist || "") : ""
     readonly property string album: hay ? (jugador.trackAlbum || "") : ""
-    readonly property string portada: hay ? (jugador.trackArtUrl || "") : ""
+    // Sin portada del reproductor (cliamp con archivos locales), la de la carpeta: cover.png.
+    readonly property string portada: hay ? (jugador.trackArtUrl || portadaCarpeta) : ""
+    readonly property string portadaCarpeta: {
+        const m = jugador && jugador.metadata ? jugador.metadata : null;
+        let u = m ? String(m["xesam:url"] || "") : "";
+        if (u.startsWith("file://")) { try { u = decodeURIComponent(u.slice(7)) } catch (e) { return "" } }
+        if (!u.startsWith("/")) return "";
+        return "file://" + encodeURI(u.slice(0, u.lastIndexOf("/")) + "/cover.png").replace(/#/g, "%23").replace(/\?/g, "%3F");
+    }
     readonly property string fuente: jugador ? (jugador.identity || jugador.desktopEntry || "") : ""
     readonly property real duracion: hay && jugador.lengthSupported ? jugador.length : 0
     // Navegadores y reproductores de vídeo: «viendo» en vez de «sonando».

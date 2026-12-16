@@ -24,9 +24,18 @@ Item {
         onExited: code => root.hayCava = code === 0
     }
 
+    // cava se arranca y se para a mano: si el proceso se cierra solo (el audio aún no está
+    // listo, PipeWire se reinicia…), Quickshell suelta un «running» ligado y no vuelve.
+    readonly property bool debe: hayCava && activo && columnas > 0
+    onDebeChanged: { cava.running = debe; if (!debe) niveles = [] }
+    Timer {
+        id: reintento
+        interval: 3000
+        onTriggered: if (root.debe && !cava.running) cava.running = true
+    }
     Process {
         id: cava
-        running: root.hayCava && root.activo && root.columnas > 0
+        onExited: if (root.debe) reintento.restart()
         command: ["sh", "-c",
             'f=$(mktemp -t zerolayer-cava.XXXXXX); trap "rm -f $f" EXIT; ' +
             'printf "[general]\\nbars = %s\\nframerate = 24\\n[output]\\nmethod = raw\\nraw_target = /dev/stdout\\ndata_format = ascii\\nascii_max_range = %s\\nbar_delimiter = 59\\nframe_delimiter = 10\\n" "$1" "$2" >"$f"; ' +

@@ -63,7 +63,8 @@ PanelWindow {
         Loader {
             id: espectro
             active: Config.espectro
-            readonly property int columnas: Math.max(0, Math.floor((desk.width - 2 * desk.ancho - 4 * desk.margen) / Theme.ch))
+            // Par: cava en estéreo no acepta un número impar de barras.
+            readonly property int columnas: 2 * Math.max(0, Math.floor((desk.width - 2 * desk.ancho - 4 * desk.margen) / Theme.ch / 2))
             x: Math.floor((desk.width - columnas * Theme.ch) / 2)
             y: desk.height - desk.margen - 8 * Theme.ch
             sourceComponent: Espectro { columnas: espectro.columnas; activo: desk.vacio }
