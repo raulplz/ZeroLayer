@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# ZerØLayer · hook de mkinitcpio: cambia el logo de omarchy-splash (arranque y contraseña
+# del disco) por el Ø en puntos. Corre después de omarchy-splash (90-zerolayer.conf) y
+# escribe encima de su Logo.qml: add_file no reemplaza archivos que ya están en la imagen.
+# Lo instala y lo retira boot-sync (módulo boot de ZerØLayer).
+
+build() {
+  local src=/usr/local/lib/zerolayer/splash/Logo.qml
+  [[ " ${HOOKS[*]} " == *" omarchy-splash "* ]] || return 0
+  if [[ ! -f $src ]]; then
+    warning "zerolayer-splash: falta $src; se queda el logo de Omarchy"
+    return 0
+  fi
+  install -D -m 0644 "$src" "$BUILDROOT/usr/lib/omarchy-splash/ui/Logo.qml"
+}
+
+help() {
+  cat <<'HELP'
+ZerØLayer: pone el Ø en puntos en lugar del logo de Omarchy en omarchy-splash.
+Debe ir después de omarchy-splash en HOOKS.
+HELP
+}

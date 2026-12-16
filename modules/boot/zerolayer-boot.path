@@ -7,6 +7,8 @@ PathChanged=@HOME@/.config/zerolayer/theme.json
 # Si una actualización de Omarchy restaura su pantalla de arranque, se vuelve a aplicar.
 PathChanged=/usr/share/plymouth/themes/omarchy/logo.png
 PathChanged=/usr/share/sddm/themes/omarchy/Main.qml
+# Omarchy reescribe el icono de apagado al cambiar los colores del tema.
+PathChanged=/var/lib/omarchy/login/shutdown.png
 Unit=zerolayer-boot.service
 
 [Install]

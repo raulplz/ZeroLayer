@@ -3,10 +3,13 @@
 #   boot-sync [--force] [--dry-run]
 #
 # Lee ~/.config/zerolayer/theme.json del usuario de /etc/zerolayer/boot.conf y aplica:
-#   · Limine: paleta, marca, fondo con detalles del sistema (cabecera de limine.conf)
-#   · Plymouth y SDDM (contraseña de disco y de sesión): colores y logo del tema, solo si
-#     siguen en uso. Desde Omarchy 4.6 los sustituyen omarchy-splash (en el initramfs) y
-#     greetd, que toman los colores del tema por su cuenta (omarchy-theme-set-splash).
+#   · Limine: paleta, marca, fondo con detalles del sistema (cabecera de limine.conf) y,
+#     con LIMINE_MENU=oculto en boot.conf, arranque directo (una tecla enseña el menú).
+#   · omarchy-splash (Omarchy 4.6+: arranque y contraseña del disco): el Ø en lugar del
+#     logo de Omarchy, con el hook zerolayer-splash del initramfs. Los colores los pone
+#     Omarchy (omarchy-theme-set-splash).
+#   · Apagado y reinicio (Plymouth): el Ø en el color de acento como icono.
+#   · Plymouth y SDDM al arrancar, solo si siguen en uso (Omarchy ≤ 4.5).
 # El JSON lo escribe un usuario sin privilegios, así que de él solo se aceptan colores
 # #RRGGBB, un id [a-z0-9-] y un nombre saneado; nada se usa como ruta ni como comando.
 # Los activos de Omarchy salen de /usr/share/omarchy (propiedad de root).
@@ -93,6 +96,17 @@ fi
 # SDDM, solo si Omarchy aún trae su pantalla (en 4.6 la retiró al pasar a greetd).
 SDDM_USO=0
 [[ -d $SDDM && -f $OMA/default/sddm/omarchy/Main.qml ]] && SDDM_USO=1
+# omarchy-splash: lo contrario de PLY_USO, si el hook de Omarchy existe.
+SPLASH_USO=0
+((PLY_USO == 0)) && [[ -e ${ZL_SPLASH_HOOK:-/etc/initcpio/install/omarchy-splash} ]] && SPLASH_USO=1
+[[ -n ${ZL_SPLASH_USO:-} ]] && SPLASH_USO=$ZL_SPLASH_USO
+INITCPIO=${ZL_INITCPIO_DIR:-/etc/initcpio/install}
+MKCONF=${ZL_MKINITCPIO_CONFD:-/etc/mkinitcpio.conf.d}
+# Icono de apagado de Plymouth (lo escribe Omarchy al cambiar de tema; lo pisamos después).
+SHUTDOWN=${ZL_SHUTDOWN_PNG:-/var/lib/omarchy/login/shutdown.png}
+# Menú de Limine: visible (por defecto) u oculto.
+LIMINE_MENU=$(sed -n 's/^LIMINE_MENU=\(visible\|oculto\)$/\1/p' "$CONF" | head -1)
+LIMINE_MENU=${ZL_LIMINE_MENU:-${LIMINE_MENU:-visible}}
 
 SRC_LOGO=$LIB/zero-logo.png
 [[ -f $SRC_LOGO ]] || die "falta $SRC_LOGO"
@@ -200,9 +214,10 @@ publicar() {
 }
 
 # ---------- ¿hace falta? ----------
-huella=$( { cat "$STAGE"/{wallpaper,logo,bullet,entry,lock,progress_bar,omarchy.script,Main.qml}* 2>/dev/null; echo "uso:$PLY_USO$SDDM_USO"; } | sha256sum | cut -c1-16)
+huella=$( { cat "$STAGE"/{wallpaper,logo,bullet,entry,lock,progress_bar,omarchy.script,Main.qml}* "$LIB"/splash/* 2>/dev/null; echo "uso:$PLY_USO$SDDM_USO$SPLASH_USO:menu:$LIMINE_MENU"; } | sha256sum | cut -c1-16)
 aplicado=$STATE/aplicado
-vivo=$( { sha256sum "$PLY/logo.png" "$SDDM/Main.qml" 2>/dev/null || true; } | cut -c1-16 | tr -d '\n')
+vivos() { { sha256sum "$PLY/logo.png" "$SDDM/Main.qml" "$SHUTDOWN" "$INITCPIO/zerolayer-splash" 2>/dev/null || true; } | cut -c1-16 | tr -d '\n'; }
+vivo=$(vivos)
 if ((!FORCE)) && [[ -f $aplicado ]] && [[ $(cat "$aplicado") == "${huella%%-*}:${C[id]}:$vivo" ]]; then
   log "ya aplicado (${C[id]})"; exit 0
 fi
@@ -213,9 +228,9 @@ if [[ -f $LIMINE ]]; then
   run install -d -m 0755 "$ESP/zerolayer" || die "no pude crear $ESP/zerolayer"
   publicar "$STAGE/wallpaper.png" "$ESP/zerolayer/wallpaper.png" || true
   BRIGHT_ROJO=$(mezcla "${C[peligro]}" "${C[texto]}" .25)
-  python3 -I - "$LIMINE" "$STAGE/limine.new" <<PY
+  python3 -I - "$LIMINE" "$STAGE/limine.new" "$STATE/limine.conf.original" "$LIMINE_MENU" <<PY
 import re, sys
-src, dst = sys.argv[1:3]
+src, dst, orig, menu = sys.argv[1:5]
 bg, tx, ac, ac2 = "${C[fondo]}", "${C[texto]}", "${C[acento]}", "${C[acento2]}"
 vals = {
   "interface_branding": "ZERO // ${C[nombre]}",
@@ -235,6 +250,25 @@ vals = {
   "term_palette": ";".join(["${C[superficie]}", "${C[peligro]}", "${C[ok]}", "${C[aviso]}", ac, "$(mezcla "${C[acento]}" "${C[peligro]}" .5)", ac2, tx]),
   "term_palette_bright": ";".join(["${C[tenue]}", "$BRIGHT_ROJO", "$(mezcla "${C[ok]}" ffffff .25)", "$(mezcla "${C[aviso]}" ffffff .25)", "$(mezcla "${C[acento]}" ffffff .25)", "$(mezcla "${C[acento]}" "${C[peligro]}" .7)", "$(mezcla "${C[acento2]}" ffffff .25)", "$(mezcla "${C[texto]}" ffffff .5)"]),
 }
+# Menú oculto: «quiet» y un segundo de espera, en el que cualquier tecla enseña el menú
+# (instantáneas incluidas). Visible: la espera que tenía la limine.conf original.
+def original(clave):
+    try:
+        for l in open(orig, encoding="utf-8"):
+            if l.startswith("/"):
+                break
+            m = re.match(rf"^{clave}:\s*(\S+)", l)
+            if m:
+                return m.group(1)
+    except OSError:
+        pass
+    return None
+if menu == "oculto":
+    vals["quiet"], vals["timeout"] = "yes", "1"
+else:
+    vals["quiet"] = original("quiet") or "no"
+    if original("timeout"):
+        vals["timeout"] = original("timeout")
 for k, v in vals.items():
     if not re.fullmatch(r"[A-Za-z0-9 /_:;.,+()-]+", v.replace("//", "/")):
         sys.exit("valor no seguro para " + k)
@@ -262,6 +296,18 @@ PY
   fi
 fi
 
+# ---------- omarchy-splash y apagado ----------
+initramfs=0
+if ((SPLASH_USO)) && [[ -f $LIB/splash/Logo.qml && -f $LIB/splash/zerolayer-splash ]]; then
+  publicar "$LIB/splash/zerolayer-splash" "$INITCPIO/zerolayer-splash" && initramfs=1
+  publicar "$LIB/splash/90-zerolayer.conf" "$MKCONF/90-zerolayer.conf" && initramfs=1
+  # El Logo.qml lo lee el hook desde $LIB: si cambió, la imagen también tiene que rehacerse.
+  [[ $(cat "$STATE/splash-logo" 2>/dev/null) == $(sha256sum "$LIB/splash/Logo.qml" | cut -c1-64) ]] || initramfs=1
+fi
+if [[ -d ${SHUTDOWN%/*} ]]; then
+  publicar "$STAGE/logo.png" "$SHUTDOWN" && log "icono de apagado: Ø"
+fi
+
 # ---------- Plymouth y SDDM ----------
 cambio=0
 if ((PLY_USO)); then
@@ -274,15 +320,18 @@ if ((SDDM_USO)); then
   for a in entry lock; do publicar "$STAGE/$a-failed.png" "$SDDM/$a-failed.png" || true; done
   run rm -f "$SDDM/logo.svg" || true
 fi
-if ((cambio)); then
-  log "Plymouth cambiado: regenerando la imagen de arranque (~1 min)"
-  run plymouth-set-default-theme omarchy
+((cambio)) && run plymouth-set-default-theme omarchy
+if ((cambio || initramfs)); then
+  log "arranque cambiado: regenerando la imagen de arranque (~1 min)"
   if command -v limine-mkinitcpio >/dev/null; then run limine-mkinitcpio; else run mkinitcpio -P; fi
+  if ((!DRY)) && [[ -f $LIB/splash/Logo.qml ]]; then
+    install -d -m 0755 "$STATE"; sha256sum "$LIB/splash/Logo.qml" | cut -c1-64 >"$STATE/splash-logo"
+  fi
 fi
 
 if ((!DRY)); then
   install -d -m 0755 "$STATE"
-  vivo=$( { sha256sum "$PLY/logo.png" "$SDDM/Main.qml" 2>/dev/null || true; } | cut -c1-16 | tr -d '\n')
+  vivo=$(vivos)
   printf '%s' "${huella%%-*}:${C[id]}:$vivo" >"$aplicado"
   log "aplicado ${C[id]}"
 fi

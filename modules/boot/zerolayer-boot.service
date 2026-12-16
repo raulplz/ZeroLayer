@@ -1,5 +1,5 @@
 [Unit]
-Description=ZerØLayer: arranque (Limine, Plymouth y SDDM) con el tema activo
+Description=ZerØLayer: arranque, apagado y Limine con el tema activo
 Documentation=https://github.com/raulplz/ZeroLayer
 
 [Service]
