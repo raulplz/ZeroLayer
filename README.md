@@ -203,7 +203,7 @@ Al actualizar Serpantinum se pierden los cambios en su código: vuelve a ejecuta
 
 ## Shell ZerØ (experimental)
 
-Un shell de escritorio propio en Quickshell (`shell/`), en el mismo estilo que los temas: barra mínima (escritorios en puntos, lo que suena, la hora, bandeja y red, volumen y batería con iconos Nerd Font que cambian con el nivel), panel de música con letra y ecualizador, panel de reloj con el tiempo y el calendario; widgets de escritorio (reloj grande, sistema con medidores de puntos, notas, chats, ZeroStudy y espectro de audio en rejilla de puntos); notificaciones y OSD en cajas TTY de 1 px. Lee la paleta de `theme.json`, así que sigue al tema activo.
+Un shell de escritorio propio en Quickshell (`shell/`), en el mismo estilo que los temas: barra mínima (escritorios en puntos, lo que suena, la hora, bandeja y red, volumen y batería con iconos Nerd Font que cambian con el nivel), panel de música con letra y ecualizador, panel de reloj con el tiempo y el calendario; widgets de escritorio (reloj grande, sistema con medidores de puntos, contribuciones de GitHub, notas, chats, ZeroStudy y espectro de audio en rejilla de puntos); notificaciones y OSD en cajas TTY de 1 px. Lee la paleta de `theme.json`, así que sigue al tema activo.
 
 Está pensado como sustituto de Serpantinum, no para convivir con él: los dos quieren la barra y las notificaciones. Por eso instalarlo no cambia nada; el cambio es un comando y se deshace con otro:
 
@@ -240,9 +240,10 @@ Todo se ajusta en `~/.config/zerolayer/shell.json` (opcional, se relee en calien
 - **Lo que suena** (cualquier reproductor MPRIS: Spotify, cliamp, mpv, el navegador). Clic abre el panel, clic derecho pausa y la rueda cambia de pista. El panel trae portada pixelada, controles, progreso (clic para saltar) y dos pestañas: **letra** sincronizada de [LRCLIB](https://lrclib.net) y **ecualizador** de 10 bandas sobre EasyEffects (`shell/eq.py`), con presets propios (cine, voz, pop, rock, electrónica, hip hop, acústica, clásica, jazz, graves, noche) y los que tengas en EasyEffects. Teclas: espacio, ←/→ ±5 s, N/P, L, E y Esc. El botón «radio C418» reproduce en cliamp, en aleatorio y sin fin, tu lista local `Minecraft (C418)`; ZerØLayer no trae ni descarga música.
 - **Clic en la hora**: el tiempo de `ubicacion` ([Open-Meteo](https://open-meteo.com), sin cuenta), las próximas horas y el calendario del mes (rueda o ←/→ para cambiar de mes).
 - **Clic en el wifi**: redes cercanas con la señal en puntos, conectar (la clave se pide en el mismo panel), desconectar, olvidar una red guardada, apagar el wifi y buscar otra vez. Usa NetworkManager (`nmcli`); «más ajustes» abre `nmtui`. Teclas: ↑/↓, Enter, B buscar, D desconectar, W wifi on/off.
+- **GitHub en el escritorio**: las últimas 30 semanas de contribuciones, un punto por día que crece con la actividad, el total del año y la racha; al pasar el ratón por un día dice la fecha y cuántas. Pon `"github": "tu-usuario"` en `shell.json` (si no, usa el `githubUser` de `serpantinum.json`). Los datos los pide `shell/github.sh` con tu sesión de `gh`, como mucho cada 30 minutos y solo con el escritorio a la vista, y se guardan en `~/.cache/zerolayer/github.json`.
 - **Desde un atajo**: `qs -p ~/.local/share/zerolayer/shell/shell.qml ipc call zerolayer reloj|musica|red|cerrar|radio`. Abierto así, Wayland no le deja capturar el puntero: se cierra con Esc.
 
-Privacidad: el título y el artista de lo que suena van a lrclib.net para buscar la letra, y las coordenadas de `ubicacion` a api.open-meteo.com. Nada más sale del equipo.
+Privacidad: el título y el artista de lo que suena van a lrclib.net para buscar la letra, las coordenadas de `ubicacion` a api.open-meteo.com y, con el widget de GitHub, tu usuario a api.github.com. Nada más sale del equipo.
 
 ## Pantalla de bloqueo (módulo `lock`)
 

@@ -72,7 +72,7 @@ PanelWindow {
     }
 
     function widget(nombre) {
-        return ({ reloj: cReloj, sistema: cSistema, notas: cNotas, chats: cChats, zerostudy: cStudy })[nombre] || null
+        return ({ reloj: cReloj, sistema: cSistema, github: cGithub, notas: cNotas, chats: cChats, zerostudy: cStudy })[nombre] || null
     }
 
     // Botón de texto «[ abrir ]»: se invierte al pasar el ratón.
@@ -132,6 +132,135 @@ PanelWindow {
                             color: fila.alarma ? Theme.peligro : Theme.texto
                         }
                     }
+                }
+            }
+        }
+    }
+
+    // ── GitHub: las últimas 30 semanas de contribuciones, un punto por día ──
+    // El punto crece con la actividad del día (los cinco niveles de GitHub). Los datos los
+    // pide github.sh con la sesión de gh, como mucho cada 30 minutos y solo con el escritorio a la vista.
+    Component {
+        id: cGithub
+        Caja {
+            id: gh
+            titulo: "github"
+            extra: Config.github ? Config.github.toLowerCase() : ""
+            property var d: null
+            property var foco: null          // el día bajo el ratón: [fecha, contribuciones, nivel]
+            readonly property bool ok: d !== null && d.usuario === Config.github && Array.isArray(d.semanas)
+            readonly property var semanas: ok ? d.semanas.slice(-30) : []
+            readonly property var dias: semanas.reduce((a, s) => a.concat(Array.isArray(s) ? s : []), [])
+            // Racha: días seguidos con contribuciones, sin contar hoy si aún no hay ninguna.
+            readonly property int racha: {
+                let n = 0, i = dias.length - 1;
+                if (i >= 0 && !(dias[i][1] > 0)) i--;
+                for (; i >= 0 && dias[i][1] > 0; i--) n++;
+                return n;
+            }
+            readonly property int celda: Theme.ch
+            readonly property int lado: Math.max(4, celda - 2)
+
+            FileView {
+                path: (Quickshell.env("XDG_CACHE_HOME") || Theme.home + "/.cache") + "/zerolayer/github.json"
+                watchChanges: true
+                printErrors: false
+                onFileChanged: reload()
+                onLoadFailed: gh.d = null
+                onLoaded: { try { gh.d = JSON.parse(text()) } catch (e) { gh.d = null } }
+            }
+            Process { id: pedirGh; command: [Quickshell.shellDir + "/github.sh", Config.github, "30"] }
+            Timer {
+                interval: 10 * 60 * 1000
+                running: desk.vacio && Config.github !== ""
+                repeat: true; triggeredOnStart: true
+                onTriggered: if (!pedirGh.running) pedirGh.running = true
+            }
+
+            Column {
+                width: parent.width
+                T {
+                    visible: Config.github === ""
+                    width: parent.width; wrapMode: Text.Wrap
+                    text: '· pon tu usuario en shell.json: "github": "tu-usuario"'
+                    color: Theme.tenue
+                }
+                T {
+                    visible: Config.github !== "" && !gh.ok
+                    width: parent.width; wrapMode: Text.Wrap
+                    text: !gh.d || gh.d.usuario !== Config.github ? "· pidiendo a github…"
+                        : gh.d.error === "sin-gh" ? "· hace falta gh con sesión (gh auth login)"
+                        : "· sin conexión con github"
+                    color: Theme.tenue
+                }
+                Item {
+                    visible: gh.ok
+                    width: parent.width
+                    height: 7 * gh.celda
+                    Repeater {
+                        model: gh.semanas.length
+                        Item {
+                            id: semana
+                            required property int index
+                            readonly property var dias: gh.semanas[index]
+                            x: parent.width - (gh.semanas.length - index) * gh.celda
+                            width: gh.celda; height: parent.height
+                            Repeater {
+                                model: semana.dias.length
+                                Item {
+                                    id: dia
+                                    required property int index
+                                    readonly property var v: semana.dias[index]
+                                    readonly property int nivel: Math.max(0, Math.min(4, Number(v[2]) || 0))
+                                    // Tamaño por nivel: apagado 2 px; luego 2/5, 3/5, 4/5 y lleno.
+                                    readonly property int s: nivel === 0 ? 2 : Math.max(2, Math.round(gh.lado * (nivel + 1) / 5))
+                                    readonly property int c: s >= 8 ? 2 : s >= 5 ? 1 : 0
+                                    readonly property bool enFoco: gh.foco === v
+                                    readonly property color tono: enFoco ? Theme.tinta : nivel === 0 ? Theme.borde : Theme.tinta
+                                    y: index * gh.celda
+                                    width: gh.celda; height: gh.celda
+                                    Item {
+                                        x: Math.floor((gh.celda - dia.s) / 2); y: x
+                                        width: dia.s; height: dia.s
+                                        Rectangle { y: dia.c; width: dia.s; height: dia.s - 2 * dia.c; color: dia.tono; antialiasing: false }
+                                        Rectangle { x: dia.c; width: dia.s - 2 * dia.c; height: dia.s; color: dia.tono; antialiasing: false }
+                                    }
+                                    Rectangle {
+                                        visible: dia.enFoco
+                                        anchors.fill: parent
+                                        color: "transparent"; border.width: 1; border.color: Theme.tinta; antialiasing: false
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent; hoverEnabled: true
+                                        onEntered: gh.foco = dia.v
+                                        onExited: if (gh.foco === dia.v) gh.foco = null
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Item { visible: gh.ok; width: 1; height: Theme.linea / 2 }
+                Item {
+                    visible: gh.ok
+                    width: parent.width; height: Theme.linea
+                    T {
+                        text: gh.foco ? Theme.fecha(new Date(gh.foco[0] + "T12:00:00"), "ddd d MMM").toLowerCase()
+                                      : (gh.ok ? gh.d.total : 0) + " este año"
+                        color: Theme.texto
+                    }
+                    T {
+                        x: parent.width - implicitWidth
+                        text: gh.foco ? gh.foco[1] + (gh.foco[1] === 1 ? " contribución" : " contribuciones")
+                                      : "racha " + gh.racha + "d"
+                        color: gh.foco ? Theme.tinta : Theme.tenue
+                    }
+                }
+                Item { width: 1; height: Theme.linea / 2 }
+                Boton {
+                    visible: Config.github !== ""
+                    texto: "perfil"
+                    onPulsado: Sys.app(["xdg-open", "https://github.com/" + Config.github])
                 }
             }
         }
