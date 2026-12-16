@@ -342,6 +342,7 @@ Para probarlo fuera de Omarchy, bajo tu responsabilidad: `ZEROLAYER_FORCE=1`.
 install.sh            instalador de una línea
 bin/zerolayer         CLI
 lib/common.sh         copias, bloques marcados, estado, --dry-run
+lib/plugin.sh         plugins de la barra de Omarchy: instalar, activar, ocupar el sitio de uno de serie
 modules/<nombre>/     module.sh (check · apply · revert) y sus archivos
 ```
 
