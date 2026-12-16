@@ -1,0 +1,21 @@
+# Metadatos ZERØ: los lee el hook de ZerØLayer para escribir ~/.config/zerolayer/theme.json
+id = "zero-dot-ice"
+nombre = "ZERØ Dot Ice"
+familia = "dot"
+glifo = "Ø"
+kanji = "零"
+idea = "Halftone sobre negro con tinta azul hielo (el Frost, en minimal)."
+
+[colores]
+superficie = "#0a0e16"
+borde = "#1a222f"
+tenue = "#6e6e6e"
+acento2 = "#6583a6"
+ok = "#93c89c"
+aviso = "#d9c27c"
+peligro = "#e0707a"
+tinta = "#9cc9ff"
+
+[fuentes]
+sans = "DepartureMono Nerd Font"
+mono = "DepartureMono Nerd Font"

@@ -1,0 +1,21 @@
+# Metadatos ZERØ: los lee el hook de ZerØLayer para escribir ~/.config/zerolayer/theme.json
+id = "zero-dot-paper"
+nombre = "ZERØ Dot Paper"
+familia = "dot"
+glifo = "Ø"
+kanji = "零"
+idea = "Papel hueso y puntos de tinta negra; el rojo, solo para errores."
+
+[colores]
+superficie = "#f4f2ec"
+borde = "#cfc9bb"
+tenue = "#6b675e"
+acento2 = "#4a4a4a"
+ok = "#2f6b3a"
+aviso = "#8a6d00"
+peligro = "#b3261e"
+tinta = "#141414"
+
+[fuentes]
+sans = "DepartureMono Nerd Font"
+mono = "DepartureMono Nerd Font"

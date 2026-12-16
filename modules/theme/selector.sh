@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # zerolayer theme            menú de temas ZERØ (gum en terminal; menú de imágenes de Omarchy si no hay terminal)
-# zerolayer theme <id>       aplica un tema: zero-corp, corp, frost… (tema + fondo + theme.json)
+# zerolayer theme <id>       aplica un tema: zero-dot, dot, green, paper… (tema + fondo + theme.json)
 # zerolayer theme list       lista los temas ZERØ instalados
 # zerolayer theme status     tema activo, si es ZERØ y el theme.json que leen las apps
 # zerolayer theme update     regenera los temas ZERØ instalados (paleta e iconos) y reaplica el activo
@@ -33,6 +33,8 @@ normalizar() {
   x=${x// /-}
   x=${x//ø/o}
   [[ $x == zero-* ]] || x=zero-$x
+  # Atajos de la familia Dot: «green» → zero-dot-green.
+  [[ ! -d $SRC/$x && -d $SRC/zero-dot-${x#zero-} ]] && x=zero-dot-${x#zero-}
   echo "$x"
 }
 
@@ -86,19 +88,19 @@ estado() {
   fi
 }
 
-# Regenera los datos de los temas (colors.toml, zerolayer.toml, iconos) con generar.py,
+# Regenera los datos de los temas (colors.toml, zerolayer.toml, iconos) con halftone.py,
 # copia a los temas instalados lo que cambió (sin tocar sus fondos) y reaplica el activo.
 actualizar() {
   mapfile -t temas < <(instalados)
   ((${#temas[@]})) || { zl_warn "No hay temas ZERØ instalados: zerolayer install theme"; return 1; }
-  local gen="$ZL_ROOT/modules/theme/generar.py" id d f
+  local gen="$ZL_ROOT/modules/theme/halftone.py" id d f
   if [[ $ZL_DRY_RUN == 1 ]]; then
-    zl_dim "  (prueba) generar.py --solo-datos ${temas[*]}; copiar a $USER_THEMES; reaplicar el activo"
+    zl_dim "  (prueba) halftone.py --solo-datos ${temas[*]}; copiar a $USER_THEMES; reaplicar el activo"
     return 0
   fi
   if command -v uv >/dev/null; then
     zl_info "Regenerando ${temas[*]}"
-    uv run --quiet --with pillow "$gen" --solo-datos "${temas[@]}" >/dev/null || { zl_err "generar.py ha fallado"; return 1; }
+    uv run --quiet --with pillow "$gen" --solo-datos "${temas[@]}" >/dev/null || { zl_err "halftone.py ha fallado"; return 1; }
   else
     zl_warn "Sin «uv» no puedo regenerar; uso los datos que trae el repositorio"
   fi

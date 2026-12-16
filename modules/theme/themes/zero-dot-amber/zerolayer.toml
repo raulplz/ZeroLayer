@@ -1,0 +1,21 @@
+# Metadatos ZERØ: los lee el hook de ZerØLayer para escribir ~/.config/zerolayer/theme.json
+id = "zero-dot-amber"
+nombre = "ZERØ Dot Amber"
+familia = "dot"
+glifo = "Ø"
+kanji = "零"
+idea = "Halftone sobre negro con tinta ámbar de monitor antiguo."
+
+[colores]
+superficie = "#130d05"
+borde = "#2c1f0c"
+tenue = "#6e6e6e"
+acento2 = "#a6762e"
+ok = "#93c89c"
+aviso = "#d9c27c"
+peligro = "#e0707a"
+tinta = "#ffb547"
+
+[fuentes]
+sans = "DepartureMono Nerd Font"
+mono = "DepartureMono Nerd Font"

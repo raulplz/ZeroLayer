@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Familia de temas ZERØ para Omarchy: zero-frost, zero-corp, zero-neon, zero-phosphor,
-# zero-amber, zero-void y zero-mono. Cada uno es un tema completo de Omarchy (colores, fondo a la
+# Familia de temas ZERØ Dot para Omarchy (estilo halftone / TTY): zero-dot, zero-dot-green,
+# zero-dot-amber, zero-dot-ice, zero-dot-red y zero-dot-paper. Cada uno es un tema completo de Omarchy (colores, fondo a la
 # resolución de tu monitor, iconos de carpeta y vista previa), así que salen también en
 # el selector nativo. Un hook theme-set mantiene ~/.config/zerolayer/theme.json y GTK
 # al día con el tema que elijas, sea o no ZERØ (también la paleta de Serpantinum si lo
 # tienes: theme.colors de su settings.json, que se devuelve al desinstalar).
-# Los fondos y la paleta se generan con generar.py (uv run --with pillow).
+# Los fondos y la paleta se generan con halftone.py (uv run --with pillow).
+# Los temas de la 0.5 (frost, corp, neon…) están en archivo/v0.5-temas; al instalar, los
+# que siguieran instalados se mueven a ARCHIVO (no se borran).
 
-MODULE_DESC="Temas ZERØ para Omarchy (Frost, Corp, Neon, Phosphor, Amber, Void, Mono) con fondos e iconos"
+MODULE_DESC="Temas ZERØ Dot para Omarchy (halftone / TTY: Dot, Green, Amber, Ice, Red, Paper) con fondos, logo e iconos"
 MODULE_DEFAULT=1
 
 THEMES_SRC="$MODULE_DIR/themes"
@@ -22,6 +24,10 @@ SERP_SETTINGS="${ZEROLAYER_SERPANTINUM_SETTINGS:-$HOME/.config/serpantinum/setti
 # Versiones anteriores instalaban un único tema «frost» con iconos «Frost».
 LEGACY_THEME="$USER_THEMES/frost"
 LEGACY_ICONS="$ICONS_DIR/Frost"
+# Temas e iconos retirados en la 0.6 y dónde se guardan al retirarlos.
+RETIRADOS="zero-frost zero-corp zero-neon zero-phosphor zero-amber zero-void zero-mono"
+ICONOS_RETIRADOS="Zero-Frost Zero-Corp Zero-Neon Zero-Phosphor Zero-Amber Zero-Void Zero-Mono"
+ARCHIVO=${ZEROLAYER_ARCHIVO:-$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/ZeroLayer-archivo}
 
 # Marca de «esto lo instalamos nosotros» (.frostlayer: versiones anteriores).
 ours() { [[ -e $1/.zerolayer || -e $1/.frostlayer ]]; }
@@ -96,12 +102,24 @@ module_apply() {
     [[ -n $fondo ]] && zl_run cp "$fondo" "$dst/backgrounds/$id.png"
     zl_run touch "$dst/.zerolayer"
   done
-  zl_dim "  Fondos a $(monitor | tr ' ' x): $(basename "$(elegir_fondo zero-frost)" | sed 's/zero-frost-//; s/\.png$//')"
+  zl_dim "  Fondos a $(monitor | tr ' ' x): $(basename "$(elegir_fondo zero-dot)" | sed 's/zero-dot-//; s/\.png$//')"
   for id in $(iconos); do
     zl_run rm -rf "$ICONS_DIR/$id"
     zl_run cp -r "$ICONS_SRC/$id" "$ICONS_DIR/$id"
     zl_run touch "$ICONS_DIR/$id/.zerolayer"
   done
+
+  # Temas de la 0.5: se mueven al archivo con sus fondos en vez de borrarlos.
+  local sello; sello=$(date +%Y-%m-%d)
+  for id in $RETIRADOS; do
+    if ours "$USER_THEMES/$id"; then
+      zl_run mkdir -p "$ARCHIVO/temas-v0.5"
+      zl_run rm -rf "$ARCHIVO/temas-v0.5/$id"
+      zl_run mv "$USER_THEMES/$id" "$ARCHIVO/temas-v0.5/$id"
+    fi
+  done
+  for id in $ICONOS_RETIRADOS; do ours "$ICONS_DIR/$id" && zl_run rm -rf "$ICONS_DIR/$id"; done
+  [[ -d $ARCHIVO/temas-v0.5 ]] && zl_dim "  Temas de la 0.5 archivados en $ARCHIVO/temas-v0.5 ($sello)"
 
   # Migración desde el tema único «frost»: solo se borra si es nuestro.
   ours "$LEGACY_THEME" && zl_run rm -rf "$LEGACY_THEME"
@@ -118,16 +136,16 @@ module_apply() {
 
   instalar_hook
 
-  # Tema a aplicar: ZEROLAYER_THEME, el ZERØ que ya tengas puesto o zero-frost.
+  # Tema a aplicar: ZEROLAYER_THEME, el ZERØ Dot que ya tengas puesto o zero-dot.
   destino=${ZEROLAYER_THEME:-}
   if [[ -n $destino ]]; then
     destino=${destino,,}; [[ $destino == zero-* ]] || destino=zero-$destino
-  elif [[ $actual == zero-* ]]; then
+  elif [[ $actual == zero-* && -d $THEMES_SRC/$actual ]]; then
     destino=$actual
   else
-    destino=zero-frost
+    destino=zero-dot
   fi
-  [[ -d $THEMES_SRC/$destino ]] || { zl_warn "No existe el tema «$destino»; uso zero-frost"; destino=zero-frost; }
+  [[ -d $THEMES_SRC/$destino ]] || { zl_warn "No existe el tema «$destino»; uso zero-dot"; destino=zero-dot; }
   zl_run omarchy-theme-set "$destino"
   zl_dim "  Cambia de tema con «zerolayer theme» o desde el menú de Omarchy (Estilo → Tema)."
 }

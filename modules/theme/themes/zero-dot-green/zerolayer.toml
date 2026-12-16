@@ -1,0 +1,21 @@
+# Metadatos ZERØ: los lee el hook de ZerØLayer para escribir ~/.config/zerolayer/theme.json
+id = "zero-dot-green"
+nombre = "ZERØ Dot Green"
+familia = "dot"
+glifo = "Ø"
+kanji = "零"
+idea = "Halftone sobre negro con tinta de fósforo verde."
+
+[colores]
+superficie = "#09130c"
+borde = "#172c1d"
+tenue = "#6e6e6e"
+acento2 = "#5ca66d"
+ok = "#93c89c"
+aviso = "#d9c27c"
+peligro = "#e0707a"
+tinta = "#8dffa8"
+
+[fuentes]
+sans = "DepartureMono Nerd Font"
+mono = "DepartureMono Nerd Font"

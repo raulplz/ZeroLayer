@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Aspecto de Hyprland: esquinas suaves, cristal, márgenes y transiciones cortas.
+# Aspecto de Hyprland: esquinas rectas, borde fino, sin cristal y transiciones cortas.
 # No reescribe tus archivos: añade hypr/zerolayer.lua y una línea que lo carga.
 
-MODULE_DESC="Hyprland Frost: esquinas de 14 px, desenfoque, márgenes y animaciones"
+MODULE_DESC="Hyprland Dot: esquinas rectas, borde de 1 px en la tinta del tema, sin cristal y transiciones cortas"
 MODULE_DEFAULT=1
 
 HYPR_DIR="$HOME/.config/hypr"
