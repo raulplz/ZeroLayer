@@ -1,0 +1,22 @@
+{
+  "title": "wi-fi",
+  "radioOn": "wi-fi on",
+  "radioOff": "wi-fi off",
+  "on": "[on]",
+  "off": "[off]",
+  "scan": "scan",
+  "turnOnHint": "turn it on to see networks",
+  "searching": "looking for networks…",
+  "notConnected": "not connected",
+  "connected": "connected",
+  "saved": "saved",
+  "password": "password",
+  "connecting": "connecting to %1…",
+  "connectedTo": "connected to %1",
+  "failed": "could not connect: %1",
+  "failedPlain": "could not connect",
+  "disconnect": "disconnect",
+  "forget": "forget",
+  "more": "more settings",
+  "keys": "↑↓ enter · b scan · d disconnect · x forget"
+}

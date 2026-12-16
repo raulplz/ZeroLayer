@@ -39,6 +39,7 @@ git clone https://github.com/raulplz/ZeroLayer.git ~/.local/share/zerolayer
 | `boot` | no | Arranque que sigue al tema activo: menú de Limine (colores, tu fondo de escritorio o el Ø de puntos, y datos del sistema). En Omarchy anterior a 4.6 también las pantallas de contraseña de disco (Plymouth) y de sesión (SDDM). Pide sudo una vez para instalar un servicio de systemd. |
 | `brave` | no | Brave más limpio: pestañas verticales plegadas, nueva pestaña Frost con solo el reloj, sin botones de Leo/Wallet/Rewards/News y ahorro de memoria. Brave debe estar cerrado. |
 | `lock` | no | Pantalla de bloqueo ZERØ Dot: plugin `zerolayer.lock` del shell de Omarchy (derivado de `omarchy.lock`, MIT) con el Ø de puntos, la hora en Departure Mono, «dispositivo // distro» y una caja de contraseña TTY de 1 px, a píxel exacto y con la paleta del tema. Desactiva `omarchy.lock` y otros bloqueos activos y los reactiva al desinstalar. |
+| `wifi` | no | Wifi ZERØ Dot en la barra de Omarchy: plugin `zerolayer.wifi`, propio (MIT), con las redes y su señal en puntos, la clave en la misma fila, desconectar, olvidar y wifi on/off. Ocupa el sitio de `omarchy.network` en la barra y lo devuelve al desinstalar. Usa NetworkManager. |
 | `serpantinum` | no | Escritorio para [Serpantinum](https://github.com/ilyamiro/serpantinum): notas `.md`, chats destacados de Claude Code o Codex, tu GitHub, espectro de audio «hacker» y widgets solo en escritorios vacíos. Requiere Serpantinum instalado. |
 | `shell` | no | Shell ZerØ (experimental): barra, widgets de escritorio, notificaciones y OSD propios en Quickshell, a píxel exacto. Instalarlo no lo activa; se cambia con `zerolayer shell on` y se vuelve con `zerolayer shell off` (ver «Shell ZerØ»). |
 
@@ -246,6 +247,22 @@ Privacidad: el título y el artista de lo que suena van a lrclib.net para buscar
 ![Pantalla de bloqueo ZERØ Dot](docs/img/bloqueo-dot.png)
 
 `zerolayer install lock` instala el plugin `zerolayer.lock` en el shell de Omarchy y desactiva el bloqueo que tuvieras (se reactiva al desinstalar). Se dibuja a píxel exacto con la escala real de la pantalla: el Ø con los mismos puntos que el logo, la hora en Departure Mono a 88 px, la fecha, una caja de contraseña `>` con cursor de bloque y, debajo, «dispositivo // distro». Los errores ponen el Ø y la caja en el color de peligro del tema. Si hay un lector de huellas configurado aparece su icono y también se desbloquea tocándolo. Esc o Ctrl+U vacían la contraseña. Para verla sin bloquear: `omarchy-shell lock preview` (un clic la cierra).
+
+## Wifi (módulo `wifi`)
+
+Un panel de wifi para la barra del shell de Omarchy, en el mismo estilo que el resto: las redes cercanas de más a menos señal, con la señal en cuatro puntos, la conectada arriba y un candado en las que piden clave. Al elegir una red con clave, el campo aparece en la misma fila; las guardadas y las abiertas se conectan directamente. Abajo: desconectar, olvidar la red elegida y «more settings» (`nmtui`). Sigue el tema y el idioma de Omarchy (trae inglés y español).
+
+```bash
+zerolayer install wifi            # lo instala, lo activa y lo pone en el sitio de omarchy.network
+omarchy-shell zerolayer.wifi toggle   # para un atajo de teclado
+zerolayer uninstall wifi          # devuelve omarchy.network a su sitio
+```
+
+Teclas: ↑/↓ (o j/k) elegir, Enter conectar, `b` buscar, `d` desconectar, `x` olvidar, `w` encender o apagar el wifi, Esc cerrar.
+
+**Solo el wifi, sin ZerØLayer.** El plugin no depende del resto: copia `modules/wifi/` (sin `module.sh`) a `~/.config/omarchy/plugins/zerolayer.wifi/`, actívalo con `omarchy plugin enable zerolayer.wifi` y ponlo en la barra con `omarchy bar put zerolayer.wifi`.
+
+La clave de una red nueva llega a `nmcli` como argumento mientras se conecta, como con `nmcli dev wifi connect … password …`. Si la conexión falla, el perfil que se acababa de crear se borra para que no quede uno roto.
 
 ## Arranque con tema (módulo `boot`)
 

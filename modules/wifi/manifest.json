@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "zerolayer.wifi",
+  "name": "ZerØLayer Wi-Fi",
+  "version": "1.0.0",
+  "author": "ZerØLayer",
+  "license": "MIT",
+  "description": "Wi-Fi panel in the ZERØ Dot style: nearby networks with signal dots, inline password, disconnect, forget and radio toggle (NetworkManager).",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "ZerØ Wi-Fi",
+    "description": "Wi-Fi networks with signal dots and an inline password prompt (NetworkManager).",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
