@@ -9,6 +9,9 @@ Item {
     property color color: Theme.borde
     property color colorTitulo: Theme.tinta
     property int relleno: Theme.ch
+    // Opacidad del fondo: los widgets dejan ver un poco el escritorio; lo que flota sobre
+    // ventanas (notificaciones, OSD) va opaco para que se lea.
+    property real opacidad: 0.88
     default property alias contenido: interior.data
     implicitWidth: 30 * Theme.ch + 2 * relleno + 2
     implicitHeight: Theme.linea + interior.childrenRect.height + relleno
@@ -18,7 +21,7 @@ Item {
     Rectangle {
         x: 0; y: root.mitad
         width: root.width; height: root.height - root.mitad
-        color: Theme.plano(Theme.fondo, 0.88)
+        color: Theme.plano(Theme.fondo, root.opacidad)
         border.width: 1
         border.color: root.color
         antialiasing: false

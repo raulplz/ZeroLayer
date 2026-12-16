@@ -81,7 +81,11 @@ PanelWindow {
             // Hasta el reloj, dejando dos caracteres de aire.
             width: Math.max(0, Math.min(implicitWidth, reloj.x - izq.x - x - 2 * Theme.ch))
             readonly property var v: Hyprland.activeToplevel
-            text: v && v.workspace && bar.monitor && v.workspace.monitor === bar.monitor && v.title ? "// " + v.title : ""
+            // Solo si la ventana activa está en el escritorio visible: en uno vacío, nada
+            // (Hyprland conserva la última ventana activa al cambiar a un escritorio vacío).
+            text: v && v.workspace && bar.monitor && v.workspace.monitor === bar.monitor
+                  && bar.monitor.activeWorkspace && v.workspace.id === bar.monitor.activeWorkspace.id
+                  && v.title ? "// " + v.title : ""
             color: Theme.tenue
         }
     }

@@ -43,6 +43,7 @@ Scope {
             Repeater {
                 model: root.vivas
                 Caja {
+                    opacidad: 1
                     id: caja
                     required property var modelData
                     width: pila.width

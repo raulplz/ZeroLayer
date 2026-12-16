@@ -67,6 +67,7 @@ Scope {
         mask: Region {}
 
         Caja {
+            opacidad: 1
             anchors.fill: parent
             titulo: root.etiqueta
             color: Theme.tinta

@@ -25,7 +25,9 @@ Singleton {
     }
 
     FileView {
+        // Opcional: sin él se usan los valores por defecto (sin aviso en el journal).
         path: Theme.configDir + "/shell.json"
+        printErrors: false
         watchChanges: true
         onFileChanged: reload()
         onLoadFailed: {}
