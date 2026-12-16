@@ -1,5 +1,6 @@
-// ZerØ shell · barra superior TTY:  [Ø] escritorios // ventana     fecha hora     bandeja cpu red vol bat ⏻
+// ZerØ shell · barra superior TTY:  [Ø] escritorios // ventana     fecha hora     bandeja cpu ram red vol bat ⏻
 // Medidas en píxeles físicos (ver Theme.qml): 40 px de alto, texto de 22 px en y = 6.
+// Iconos Nerd Font (Iconos.qml) en tono tenue y valores en texto: el icono dice qué es, el texto cuánto.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -24,6 +25,9 @@ PanelWindow {
 
     readonly property var monitor: Hyprland.monitorFor(modelData)
     readonly property int cy: Math.floor((height - Theme.linea) / 2)
+
+    // Icono de estado: un glifo en tono tenue, en la misma rejilla que el texto.
+    component Ico: T { color: Theme.tenue }
 
     function irA(id) {
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = "${id}" })` : `workspace ${id}`)
@@ -60,17 +64,30 @@ PanelWindow {
                     return Array.from(ids).sort((a, b) => a - b);
                 }
                 delegate: Rectangle {
+                    id: chip
                     required property int modelData
                     readonly property var ws: Hyprland.workspaces.values.find(w => w.id === modelData) || null
                     readonly property bool activo: !!(bar.monitor && bar.monitor.activeWorkspace && bar.monitor.activeWorkspace.id === modelData)
                     readonly property bool ocupado: ws !== null && ws.toplevels.values.length > 0
-                    width: 3 * Theme.ch
+                    // Número y, si hay ventanas, el icono de la primera: «3 » , «9», «·».
+                    readonly property string numero: activo || ocupado ? String((modelData - 1) % 10 + 1) : "·"
+                    readonly property string icono: ocupado ? Iconos.app(ws.toplevels.values[0]) : ""
+                    width: Math.ceil(fila.implicitWidth / Theme.ch) * Theme.ch + 2 * Theme.ch
                     height: Theme.linea
                     color: activo ? Theme.tinta : zw.containsMouse ? Theme.superficie : "transparent"
-                    T {
+                    Row {
+                        id: fila
                         x: Theme.ch
-                        text: parent.activo || parent.ocupado ? String((parent.modelData - 1) % 10 + 1) : "·"
-                        color: parent.activo ? Theme.fondo : parent.ocupado ? Theme.texto : Theme.tenue
+                        spacing: Theme.ch / 2
+                        T {
+                            text: chip.numero
+                            color: chip.activo ? Theme.fondo : chip.ocupado ? Theme.texto : Theme.tenue
+                        }
+                        T {
+                            visible: chip.icono !== ""
+                            text: chip.icono
+                            color: chip.activo ? Theme.fondo : Theme.tenue
+                        }
                     }
                     MouseArea { id: zw; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bar.irA(parent.modelData) }
                 }
@@ -85,24 +102,25 @@ PanelWindow {
             // (Hyprland conserva la última ventana activa al cambiar a un escritorio vacío).
             text: v && v.workspace && bar.monitor && v.workspace.monitor === bar.monitor
                   && bar.monitor.activeWorkspace && v.workspace.id === bar.monitor.activeWorkspace.id
-                  && v.title ? "// " + v.title : ""
+                  && v.title ? "// " + Iconos.app(v) + " " + v.title : ""
             color: Theme.tenue
         }
     }
 
     // ── centro ──
-    T {
+    Row {
         id: reloj
         x: Math.round((bar.width - implicitWidth) / 2 / Theme.ch) * Theme.ch
         y: bar.cy
+        spacing: Theme.ch / 2
         property var ahora: new Date()
-        text: Theme.fecha(ahora, "ddd dd MMM") + "  " + Qt.formatDateTime(ahora, "HH:mm")
-        color: Theme.texto
         Timer { interval: 1000; running: true; repeat: true; onTriggered: reloj.ahora = new Date() }
-        MouseArea {
-            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-            onClicked: Sys.sh("command -v gnome-calendar >/dev/null && exec gnome-calendar; exec xdg-terminal-exec --title=cal sh -c 'cal -3m; read -r _'")
-        }
+        Ico { text: Iconos.fecha }
+        T { text: Theme.fecha(reloj.ahora, "ddd dd MMM"); color: Theme.tenue }
+        T { text: " " + Qt.formatDateTime(reloj.ahora, "HH:mm"); color: Theme.texto }
+        // Manejadores (no ocupan sitio en el Row): clic en toda la fila.
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: Sys.sh("command -v gnome-calendar >/dev/null && exec gnome-calendar; exec xdg-terminal-exec --title=cal sh -c 'cal -3m; read -r _'") }
     }
 
     // ── derecha ──
@@ -111,16 +129,21 @@ PanelWindow {
     readonly property var bat: UPower.displayDevice
 
     property string red: "…"
+    property string redIcono: Iconos.sinRed
     Process {
         id: nm
-        command: ["sh", "-c", "nmcli -t -f TYPE,STATE,CONNECTION dev 2>/dev/null | awk -F: '$2==\"connected\"{print $1\":\"$3; exit}'"]
+        // Primera línea: tipo:conexión; segunda (si es wifi): señal, de la caché (sin escanear).
+        command: ["sh", "-c", "nmcli -t -f TYPE,STATE,CONNECTION dev 2>/dev/null | awk -F: '$2==\"connected\"{print $1\":\"$3; exit}'; " +
+                  "nmcli -t -f IN-USE,SIGNAL dev wifi list --rescan no 2>/dev/null | awk -F: '$1==\"*\"{print $2; exit}'"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const t = this.text.trim();
-                if (!t) { bar.red = "sin red"; return }
+                const l = this.text.trim().split("\n");
+                const t = (l[0] || "").trim();
+                if (!t) { bar.red = "sin red"; bar.redIcono = Iconos.sinRed; return }
                 const [tipo, ...nombre] = t.split(":");
-                const n = nombre.join(":");
-                bar.red = (tipo === "wifi" ? "wifi " : tipo === "ethernet" ? "eth " : "") + (n.length > 14 ? n.slice(0, 13) + "…" : n);
+                const n = nombre.join(":").replace(/\\:/g, ":");
+                bar.red = n.length > 14 ? n.slice(0, 13) + "…" : n;
+                bar.redIcono = tipo === "wifi" ? Iconos.wifi(parseInt(l[1]) || 0) : tipo === "ethernet" ? Iconos.eth : Iconos.ventana;
             }
         }
     }
@@ -162,45 +185,59 @@ PanelWindow {
             }
         }
 
+        // cpu y ram: icono y medidor de puntos (lleno, a medias o apagado).
         Row {
             spacing: Theme.ch / 2
-            T { text: "cpu"; color: Theme.tenue }
+            Ico { text: Iconos.cpu; color: Sys.cpu > 0.85 ? Theme.aviso : Theme.tenue }
             Item {
                 width: cpu.width; height: Theme.linea
-                Puntos { id: cpu; y: 12; valor: Sys.cpu; n: 6; d: 6; spacing: 3 }
+                Puntos { id: cpu; y: 12; valor: Sys.cpu; n: 5; d: 6; spacing: 3 }
+            }
+            Item { width: Theme.ch / 2; height: 1 }
+            Ico { text: Iconos.ram; color: Sys.ram > 0.9 ? Theme.aviso : Theme.tenue }
+            Item {
+                width: ram.width; height: Theme.linea
+                Puntos { id: ram; y: 12; valor: Sys.ram; n: 5; d: 6; spacing: 3 }
             }
         }
 
-        T {
-            text: bar.red
-            color: bar.red === "sin red" ? Theme.aviso : Theme.texto
-            MouseArea {
-                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                onClicked: Sys.sh("command -v omarchy-launch-wifi >/dev/null && exec omarchy-launch-wifi; exec xdg-terminal-exec nmtui")
-            }
+        Row {
+            spacing: Theme.ch / 2
+            Ico { text: bar.redIcono; color: bar.red === "sin red" ? Theme.aviso : Theme.tenue }
+            T { text: bar.red; color: bar.red === "sin red" ? Theme.aviso : Theme.texto }
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: Sys.sh("command -v omarchy-launch-wifi >/dev/null && exec omarchy-launch-wifi; exec xdg-terminal-exec nmtui") }
         }
 
-        T {
+        Row {
+            id: vol
+            spacing: Theme.ch / 2
             readonly property var a: bar.sink && bar.sink.audio ? bar.sink.audio : null
-            text: !a ? "vol --" : a.muted ? "vol mute" : "vol " + Math.round(a.volume * 100) + "%"
-            color: a && a.muted ? Theme.tenue : Theme.texto
-            MouseArea {
-                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                onClicked: if (parent.a) parent.a.muted = !parent.a.muted
-                onWheel: w => { if (parent.a) parent.a.volume = Math.max(0, Math.min(1.5, parent.a.volume + (w.angleDelta.y > 0 ? 0.05 : -0.05))) }
+            Ico { text: Iconos.volumen(vol.a ? vol.a.volume : 0, !vol.a || vol.a.muted) }
+            T {
+                text: !vol.a ? "--" : vol.a.muted ? "mute" : Math.round(vol.a.volume * 100) + "%"
+                color: vol.a && vol.a.muted ? Theme.tenue : Theme.texto
+            }
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: if (vol.a) vol.a.muted = !vol.a.muted }
+            WheelHandler {
+                onWheel: e => { if (vol.a) vol.a.volume = Math.max(0, Math.min(1.5, vol.a.volume + (e.angleDelta.y > 0 ? 0.05 : -0.05))) }
             }
         }
 
-        T {
+        Row {
+            id: bat
+            spacing: Theme.ch / 2
             visible: !!(bar.bat && bar.bat.isLaptopBattery)
             readonly property int pct: bar.bat ? Math.round(bar.bat.percentage * 100) : 0
             readonly property bool carga: !!bar.bat && (bar.bat.state === UPowerDeviceState.Charging || bar.bat.state === UPowerDeviceState.FullyCharged)
-            text: (carga ? "bat+" : "bat ") + pct + "%"
-            color: !carga && pct <= 15 ? Theme.peligro : !carga && pct <= 30 ? Theme.aviso : Theme.texto
+            readonly property color tono: !carga && pct <= 15 ? Theme.peligro : !carga && pct <= 30 ? Theme.aviso : Theme.texto
+            Ico { text: Iconos.bateria(bat.pct, bat.carga); color: bat.tono === Theme.texto ? Theme.tenue : bat.tono }
+            T { text: bat.pct + "%"; color: bat.tono }
         }
 
-        T {
-            text: "⏻"
+        Ico {
+            text: Iconos.apagar
             color: zp.containsMouse ? Theme.tinta : Theme.tenue
             MouseArea {
                 id: zp; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

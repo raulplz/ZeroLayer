@@ -200,7 +200,7 @@ Al actualizar Serpantinum se pierden los cambios en su código: vuelve a ejecuta
 
 ## Shell ZerØ (experimental)
 
-Un shell de escritorio propio en Quickshell (`shell/`), en el mismo estilo que los temas: barra con escritorios en chips de texto, reloj, bandeja, CPU en puntos, red, volumen y batería; widgets de escritorio (reloj grande, sistema con medidores de puntos, notas, chats, ZeroStudy y espectro de audio en rejilla de puntos); notificaciones y OSD en cajas TTY de 1 px. Lee la paleta de `theme.json`, así que sigue al tema activo.
+Un shell de escritorio propio en Quickshell (`shell/`), en el mismo estilo que los temas: barra con escritorios en chips (número e icono de la app que hay en cada uno), título con el icono de la app, fecha y hora, bandeja, CPU y RAM en puntos, y red, volumen y batería con iconos Nerd Font que cambian con el nivel; widgets de escritorio (reloj grande, sistema con medidores de puntos, notas, chats, ZeroStudy y espectro de audio en rejilla de puntos); notificaciones y OSD en cajas TTY de 1 px. Lee la paleta de `theme.json`, así que sigue al tema activo.
 
 Está pensado como sustituto de Serpantinum, no para convivir con él: los dos quieren la barra y las notificaciones. Por eso instalarlo no cambia nada; el cambio es un comando y se deshace con otro:
 
