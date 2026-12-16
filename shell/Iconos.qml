@@ -14,6 +14,8 @@ Singleton {
     readonly property string apagar: g(0xf0425)
     readonly property string eth: g(0xf0200)
     readonly property string sinRed: g(0xf092e)
+    readonly property string candado: g(0xf033e)
+    readonly property string buscar: g(0xf0450)
     readonly property string ventana: g(0xf05b2)
 
     // Clase de ventana (en minúsculas, también por prefijo) → glifo.

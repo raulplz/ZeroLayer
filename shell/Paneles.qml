@@ -1,6 +1,6 @@
 pragma Singleton
 // ZerØ shell · abrir los paneles de la barra desde fuera (atajos de teclado):
-//   qs -p …/shell.qml ipc call zerolayer reloj | musica | cerrar | radio
+//   qs -p …/shell.qml ipc call zerolayer reloj | musica | red | cerrar | radio
 // Se abren en la barra del monitor con el foco.
 import QtQuick
 import Quickshell
@@ -13,6 +13,7 @@ Singleton {
         target: "zerolayer"
         function reloj(): void { root.pedir("reloj") }
         function musica(): void { root.pedir("musica") }
+        function red(): void { root.pedir("red") }
         function cerrar(): void { root.pedir("") }
         function radio(): void { Musica.radio() }
     }

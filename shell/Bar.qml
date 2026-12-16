@@ -118,7 +118,7 @@ PanelWindow {
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             cursorShape: Qt.PointingHandCursor
             onClicked: m => {
-                if (m.button === Qt.LeftButton) { panelReloj.visible = false; panelMusica.alternar() }
+                if (m.button === Qt.LeftButton) { panelReloj.visible = false; panelRed.visible = false; panelMusica.alternar() }
                 else Musica.alternar()
             }
             onWheel: w => w.angleDelta.y > 0 ? Musica.anterior() : Musica.siguiente()
@@ -131,12 +131,14 @@ PanelWindow {
     // Clic en la hora: tiempo en tu ciudad, las próximas horas y el calendario.
     PanelReloj { id: panelReloj; barra: bar; centro: reloj.x + reloj.width / 2 }
     PanelMusica { id: panelMusica; barra: bar; centro: musica.x + musica.width / 2 }
+    PanelRed { id: panelRed; barra: bar; centro: est.x + icoRed.x + icoRed.width / 2 }
     Connections {
         target: Paneles
         function onPedir(cual) {
             if (Hyprland.focusedMonitor !== bar.monitor) return;
             panelReloj.visible = cual === "reloj" && !panelReloj.visible;
             panelMusica.visible = cual === "musica" && !panelMusica.visible;
+            panelRed.visible = cual === "red" && !panelRed.visible;
         }
     }
     Row {
@@ -150,7 +152,7 @@ PanelWindow {
         T { visible: reloj.conFecha; text: Theme.fecha(bar.ahora, "ddd dd MMM"); color: Theme.tenue }
         T { text: Qt.formatDateTime(bar.ahora, "HH:mm"); color: Theme.texto }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: { panelMusica.visible = false; panelReloj.alternar() } }
+        TapHandler { onTapped: { panelMusica.visible = false; panelRed.visible = false; panelReloj.alternar() } }
     }
 
     // ── estado: red, volumen, batería ──
@@ -223,10 +225,11 @@ PanelWindow {
             }
         }
         Ico {
+            id: icoRed
             text: bar.redIcono
             color: bar.sinRed ? Theme.aviso : Theme.tenue
             HoverHandler { cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: Sys.sh("command -v omarchy-launch-wifi >/dev/null && exec omarchy-launch-wifi; exec xdg-terminal-exec nmtui") }
+            TapHandler { onTapped: { panelReloj.visible = false; panelMusica.visible = false; panelRed.alternar() } }
         }
         Row {
             spacing: Theme.ch / 2

@@ -27,6 +27,8 @@ PopupWindow {
     visible: false
 
     function alternar() { visible = !visible }
+    // Devuelve el teclado al panel (tras escribir en un campo que se cierra).
+    function enfocar() { caja.forceActiveFocus() }
 
     Caja {
         id: caja
