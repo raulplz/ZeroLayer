@@ -75,19 +75,27 @@ PanelWindow {
         return ({ reloj: cReloj, sistema: cSistema, github: cGithub, notas: cNotas, chats: cChats, zerostudy: cStudy })[nombre] || null
     }
 
-    // Botón de texto «[ abrir ]»: se invierte al pasar el ratón.
+    // Botón TTY: marco de 1 px con aire arriba y abajo (un cuarto de línea) y el texto
+    // centrado en píxeles enteros. El «fuerte» va relleno de superficie; al pasar el ratón
+    // se invierte. Se le puede dar otro ancho (p. ej. media caja).
     component Boton: Rectangle {
         id: b
         property string texto: ""
         property bool fuerte: false
         signal pulsado()
-        width: (texto.length + 4) * Theme.ch
-        height: Theme.linea
-        color: zb.containsMouse ? Theme.tinta : "transparent"
-        border.width: zb.containsMouse ? 0 : 1
-        border.color: b.fuerte ? Theme.texto : Theme.borde
+        readonly property int aire: Math.max(3, Math.round(Theme.linea / 4))
+        width: (texto.length + 6) * Theme.ch
+        height: Theme.linea + 2 * aire
+        color: zb.containsMouse ? Theme.tinta : b.fuerte ? Theme.superficie : "transparent"
+        border.width: 1
+        border.color: zb.containsMouse ? Theme.tinta : b.fuerte ? Theme.texto : Theme.borde
         antialiasing: false
-        T { x: 2 * Theme.ch; text: b.texto; color: zb.containsMouse ? Theme.fondo : b.fuerte ? Theme.tinta : Theme.texto }
+        T {
+            x: Math.floor((b.width - implicitWidth) / 2)
+            y: b.aire
+            text: b.texto
+            color: zb.containsMouse ? Theme.fondo : b.fuerte ? Theme.tinta : Theme.texto
+        }
         MouseArea { id: zb; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.pulsado() }
     }
 
@@ -398,10 +406,16 @@ PanelWindow {
                     color: cs.p && cs.p.dias <= 7 ? Theme.peligro : cs.p && cs.p.dias <= 21 ? Theme.aviso : Theme.texto
                 }
                 Item { width: 1; height: Theme.linea / 2 }
+                Item { width: 1; height: Theme.linea / 2 }
                 Row {
                     spacing: Theme.ch
-                    Boton { texto: "repasar"; fuerte: true; onPulsado: Sys.app(["zerostudy", "--repaso"]) }
-                    Boton { texto: "abrir"; onPulsado: Sys.app(["zerostudy"]) }
+                    readonly property int mitad: Math.floor((parent.width - Theme.ch) / 2)
+                    Boton {
+                        width: parent.mitad; fuerte: true
+                        texto: cs.d && cs.d.pendientes_hoy > 0 ? "repasar · " + cs.d.pendientes_hoy : "repasar"
+                        onPulsado: Sys.app(["zerostudy", "--repaso"])
+                    }
+                    Boton { width: parent.mitad; texto: "abrir"; onPulsado: Sys.app(["zerostudy"]) }
                 }
             }
         }
