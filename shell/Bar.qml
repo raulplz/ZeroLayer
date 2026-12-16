@@ -1,6 +1,12 @@
-// ZerØ shell · barra superior TTY:  [Ø] escritorios // ventana     fecha hora     bandeja cpu ram red vol bat ⏻
-// Medidas en píxeles físicos (ver Theme.qml): 40 px de alto, texto de 22 px en y = 6.
-// Iconos Nerd Font (Iconos.qml) en tono tenue y valores en texto: el icono dice qué es, el texto cuánto.
+// ZerØ shell · barra superior mínima. Lo que suena abre PanelMusica y la hora PanelReloj.
+// Cuatro estilos, en ~/.config/zerolayer/shell.json
+// ("barra": "minima" | "numeros" | "izquierda" | "ultra"):
+//   minima     · · ● ·            10:42             󰖩 󰕾 󰁹 96%
+//   numeros    1 2 3 4 5     mié 16 dic  10:42     󰖩  󰕾 55%  󰁹 96%
+//   izquierda  10:42  · · ● ·                      󰖩 󰕾 󰁹 96%
+//   ultra      · · ● ·                                  10:42
+// Sin título de ventana ni botones: lo demás se hace con el teclado. Medidas en píxeles
+// físicos (Theme.qml); el icono va en tono tenue y el dato en color de texto.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -23,113 +29,142 @@ PanelWindow {
     WlrLayershell.layer: Theme.vitrina ? WlrLayer.Overlay : WlrLayer.Top
     exclusionMode: Theme.vitrina ? ExclusionMode.Ignore : ExclusionMode.Auto
 
+    readonly property string estilo: ["minima", "numeros", "izquierda", "ultra"].includes(Config.barra) ? Config.barra : "minima"
     readonly property var monitor: Hyprland.monitorFor(modelData)
     readonly property int cy: Math.floor((height - Theme.linea) / 2)
 
-    // Icono de estado: un glifo en tono tenue, en la misma rejilla que el texto.
     component Ico: T { color: Theme.tenue }
 
     function irA(id) {
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ workspace = "${id}" })` : `workspace ${id}`)
     }
 
-    Rectangle { y: bar.height - 1; width: bar.width; height: 1; color: Theme.borde }
+    // ── escritorios: los que existen y, como mínimo, del 1 al 5 ──
+    readonly property var escritorios: {
+        const ws = Hyprland.workspaces.values.filter(w => w.id > 0 && (!w.monitor || !bar.monitor || w.monitor === bar.monitor));
+        const ids = new Set(ws.map(w => w.id));
+        const base = ws.length ? Math.floor((Math.min(...ws.map(w => w.id)) - 1) / 10) * 10 : 0;
+        for (let i = base + 1; i <= base + 5; i++) ids.add(i);
+        return Array.from(ids).sort((a, b) => a - b);
+    }
 
-    // ── izquierda ──
     Row {
-        id: izq
-        x: Theme.ch
+        id: fila
+        readonly property bool numeros: bar.estilo === "numeros"
+        x: bar.estilo === "izquierda" ? reloj.x + reloj.width + 2 * Theme.ch : Theme.ch
         y: bar.cy
-        spacing: Theme.ch
-
-        // [Ø]: menú de Omarchy
-        Rectangle {
-            width: 2 * Theme.ch; height: Theme.linea
-            color: zm.containsMouse ? Theme.texto : Theme.tinta
-            T { x: Theme.ch / 2; text: "Ø"; color: Theme.fondo }
-            MouseArea {
-                id: zm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                onClicked: Sys.sh("command -v omarchy-menu >/dev/null && exec omarchy-menu; command -v fuzzel >/dev/null && exec fuzzel; exec wofi --show drun")
-            }
-        }
-
-        Row {
-            Repeater {
-                // Escritorios del monitor: los que existen y, como mínimo, del 1 al 5.
-                model: {
-                    const ws = Hyprland.workspaces.values.filter(w => w.id > 0 && (!w.monitor || !bar.monitor || w.monitor === bar.monitor));
-                    const ids = new Set(ws.map(w => w.id));
-                    const base = ws.length ? Math.floor((Math.min(...ws.map(w => w.id)) - 1) / 10) * 10 : 0;
-                    for (let i = base + 1; i <= base + 5; i++) ids.add(i);
-                    return Array.from(ids).sort((a, b) => a - b);
+        spacing: numeros ? Theme.ch : Theme.ch / 2
+        Repeater {
+            model: bar.escritorios
+            delegate: Item {
+                id: e
+                required property int modelData
+                readonly property var ws: Hyprland.workspaces.values.find(w => w.id === modelData) || null
+                readonly property bool activo: !!(bar.monitor && bar.monitor.activeWorkspace && bar.monitor.activeWorkspace.id === modelData)
+                readonly property bool ocupado: ws !== null && ws.toplevels.values.length > 0
+                width: Theme.ch
+                height: Theme.linea
+                // Puntos: lleno el activo, medio con ventanas, apagado vacío.
+                Punto {
+                    visible: !fila.numeros
+                    d: 10
+                    x: Math.floor((parent.width - d) / 2)
+                    y: Math.floor((parent.height - d) / 2)
+                    nivel: e.activo ? 2 : e.ocupado ? 1 : 0
+                    color: e.activo ? Theme.tinta : Theme.texto
+                    apagado: zw.containsMouse ? Theme.texto : Theme.tenue
                 }
-                delegate: Rectangle {
-                    id: chip
-                    required property int modelData
-                    readonly property var ws: Hyprland.workspaces.values.find(w => w.id === modelData) || null
-                    readonly property bool activo: !!(bar.monitor && bar.monitor.activeWorkspace && bar.monitor.activeWorkspace.id === modelData)
-                    readonly property bool ocupado: ws !== null && ws.toplevels.values.length > 0
-                    // Número y, si hay ventanas, el icono de la primera: «3 » , «9», «·».
-                    readonly property string numero: activo || ocupado ? String((modelData - 1) % 10 + 1) : "·"
-                    readonly property string icono: ocupado ? Iconos.app(ws.toplevels.values[0]) : ""
-                    width: Math.ceil(fila.implicitWidth / Theme.ch) * Theme.ch + 2 * Theme.ch
-                    height: Theme.linea
-                    color: activo ? Theme.tinta : zw.containsMouse ? Theme.superficie : "transparent"
-                    Row {
-                        id: fila
-                        x: Theme.ch
-                        spacing: Theme.ch / 2
-                        T {
-                            text: chip.numero
-                            color: chip.activo ? Theme.fondo : chip.ocupado ? Theme.texto : Theme.tenue
-                        }
-                        T {
-                            visible: chip.icono !== ""
-                            text: chip.icono
-                            color: chip.activo ? Theme.fondo : Theme.tenue
-                        }
-                    }
-                    MouseArea { id: zw; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bar.irA(parent.modelData) }
+                // Números: el activo en tinta y subrayado; vacío, tenue.
+                T {
+                    visible: fila.numeros
+                    text: String((e.modelData - 1) % 10 + 1)
+                    color: e.activo ? Theme.tinta : e.ocupado || zw.containsMouse ? Theme.texto : Theme.tenue
                 }
+                Rectangle {
+                    visible: fila.numeros && e.activo
+                    y: Theme.linea - 2; width: Theme.ch; height: 2
+                    color: Theme.tinta
+                }
+                MouseArea { id: zw; anchors.fill: parent; anchors.margins: -3; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bar.irA(e.modelData) }
             }
-        }
-
-        T {
-            // Hasta el reloj, dejando dos caracteres de aire.
-            width: Math.max(0, Math.min(implicitWidth, reloj.x - izq.x - x - 2 * Theme.ch))
-            readonly property var v: Hyprland.activeToplevel
-            // Solo si la ventana activa está en el escritorio visible: en uno vacío, nada
-            // (Hyprland conserva la última ventana activa al cambiar a un escritorio vacío).
-            text: v && v.workspace && bar.monitor && v.workspace.monitor === bar.monitor
-                  && bar.monitor.activeWorkspace && v.workspace.id === bar.monitor.activeWorkspace.id
-                  && v.title ? "// " + Iconos.app(v) + " " + v.title : ""
-            color: Theme.tenue
         }
     }
 
-    // ── centro ──
+    // ── lo que suena: icono y «título · artista»; clic abre el panel, clic derecho pausa ──
+    Item {
+        id: musica
+        // Sin nada sonando queda solo una nota tenue, que abre el panel (y su radio).
+        visible: bar.estilo !== "ultra"
+        x: fila.x + fila.width + 2 * Theme.ch
+        y: bar.cy
+        // Hasta donde empiece la hora (con aire), y como mucho 40 caracteres.
+        readonly property int limite: (bar.estilo === "izquierda" ? est.x : reloj.x) - x - 3 * Theme.ch
+        width: Math.max(0, Math.min(filaMusica.implicitWidth, limite, 40 * Theme.ch))
+        height: Theme.linea
+        clip: true
+        Row {
+            id: filaMusica
+            spacing: Theme.ch / 2
+            Ico { text: !Musica.hay || Musica.sonando ? (Musica.video ? Iconos.peli : Iconos.musica) : Iconos.pausa; color: Musica.sonando ? Theme.texto : Theme.tenue }
+            T {
+                visible: Musica.hay
+                text: Musica.titulo + (Musica.artista ? " · " + Musica.artista : "")
+                color: Musica.sonando ? Theme.texto : Theme.tenue
+                width: Math.max(0, Math.min(implicitWidth, Math.min(musica.limite, 40 * Theme.ch) - x))
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+            cursorShape: Qt.PointingHandCursor
+            onClicked: m => {
+                if (m.button === Qt.LeftButton) { panelReloj.visible = false; panelMusica.alternar() }
+                else Musica.alternar()
+            }
+            onWheel: w => w.angleDelta.y > 0 ? Musica.anterior() : Musica.siguiente()
+        }
+    }
+
+    // ── reloj ──
+    property var ahora: new Date()
+    Timer { interval: 1000; running: true; repeat: true; onTriggered: bar.ahora = new Date() }
+    // Clic en la hora: tiempo en tu ciudad, las próximas horas y el calendario.
+    PanelReloj { id: panelReloj; barra: bar; centro: reloj.x + reloj.width / 2 }
+    PanelMusica { id: panelMusica; barra: bar; centro: musica.x + musica.width / 2 }
+    Connections {
+        target: Paneles
+        function onPedir(cual) {
+            if (Hyprland.focusedMonitor !== bar.monitor) return;
+            panelReloj.visible = cual === "reloj" && !panelReloj.visible;
+            panelMusica.visible = cual === "musica" && !panelMusica.visible;
+        }
+    }
     Row {
         id: reloj
-        x: Math.round((bar.width - implicitWidth) / 2 / Theme.ch) * Theme.ch
+        readonly property bool conFecha: bar.estilo === "numeros"
+        x: bar.estilo === "izquierda" ? Theme.ch
+         : bar.estilo === "ultra" ? bar.width - width - Theme.ch
+         : Math.round((bar.width - width) / 2 / Theme.ch) * Theme.ch
         y: bar.cy
-        spacing: Theme.ch / 2
-        property var ahora: new Date()
-        Timer { interval: 1000; running: true; repeat: true; onTriggered: reloj.ahora = new Date() }
-        Ico { text: Iconos.fecha }
-        T { text: Theme.fecha(reloj.ahora, "ddd dd MMM"); color: Theme.tenue }
-        T { text: " " + Qt.formatDateTime(reloj.ahora, "HH:mm"); color: Theme.texto }
-        // Manejadores (no ocupan sitio en el Row): clic en toda la fila.
+        spacing: Theme.ch
+        T { visible: reloj.conFecha; text: Theme.fecha(bar.ahora, "ddd dd MMM"); color: Theme.tenue }
+        T { text: Qt.formatDateTime(bar.ahora, "HH:mm"); color: Theme.texto }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: Sys.sh("command -v gnome-calendar >/dev/null && exec gnome-calendar; exec xdg-terminal-exec --title=cal sh -c 'cal -3m; read -r _'") }
+        TapHandler { onTapped: { panelMusica.visible = false; panelReloj.alternar() } }
     }
 
-    // ── derecha ──
+    // ── estado: red, volumen, batería ──
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
-    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var audio: Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio ? Pipewire.defaultAudioSink.audio : null
     readonly property var bat: UPower.displayDevice
+    readonly property bool hayBateria: !!(bat && bat.isLaptopBattery)
+    readonly property int pct: bat ? Math.round(bat.percentage * 100) : 0
+    readonly property bool carga: !!bat && (bat.state === UPowerDeviceState.Charging || bat.state === UPowerDeviceState.FullyCharged)
+    readonly property color tonoBat: !carga && pct <= 15 ? Theme.peligro : !carga && pct <= 30 ? Theme.aviso : Theme.texto
 
     property string red: "…"
     property string redIcono: Iconos.sinRed
+    readonly property bool sinRed: red === "sin red"
     Process {
         id: nm
         // Primera línea: tipo:conexión; segunda (si es wifi): señal, de la caché (sin escanear).
@@ -141,8 +176,7 @@ PanelWindow {
                 const t = (l[0] || "").trim();
                 if (!t) { bar.red = "sin red"; bar.redIcono = Iconos.sinRed; return }
                 const [tipo, ...nombre] = t.split(":");
-                const n = nombre.join(":").replace(/\\:/g, ":");
-                bar.red = n.length > 14 ? n.slice(0, 13) + "…" : n;
+                bar.red = nombre.join(":").replace(/\\:/g, ":");
                 bar.redIcono = tipo === "wifi" ? Iconos.wifi(parseInt(l[1]) || 0) : tipo === "ethernet" ? Iconos.eth : Iconos.ventana;
             }
         }
@@ -150,10 +184,13 @@ PanelWindow {
     Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: nm.running = true }
 
     Row {
+        id: est
+        readonly property bool porcentajes: bar.estilo === "numeros"
+        visible: bar.estilo !== "ultra"
         x: bar.width - width - Theme.ch
         y: bar.cy
-        spacing: 2 * Theme.ch
-
+        spacing: Theme.ch
+        // Bandeja: solo si alguna app tiene icono (Steam, Discord…).
         Row {
             spacing: Theme.ch / 2
             visible: SystemTray.items.values.length > 0
@@ -163,10 +200,10 @@ PanelWindow {
                     required property var modelData
                     width: Theme.linea; height: Theme.linea
                     IconImage {
-                        x: 6; y: 6
+                        x: Math.floor((parent.width - 16) / 2); y: Math.floor((parent.height - 16) / 2)
                         implicitSize: 16
                         source: parent.modelData.icon
-                        opacity: zt.containsMouse ? 1 : 0.8
+                        opacity: zt.containsMouse ? 1 : 0.7
                     }
                     MouseArea {
                         id: zt
@@ -184,65 +221,41 @@ PanelWindow {
                 }
             }
         }
-
-        // cpu y ram: icono y medidor de puntos (lleno, a medias o apagado).
-        Row {
-            spacing: Theme.ch / 2
-            Ico { text: Iconos.cpu; color: Sys.cpu > 0.85 ? Theme.aviso : Theme.tenue }
-            Item {
-                width: cpu.width; height: Theme.linea
-                Puntos { id: cpu; y: 12; valor: Sys.cpu; n: 5; d: 6; spacing: 3 }
-            }
-            Item { width: Theme.ch / 2; height: 1 }
-            Ico { text: Iconos.ram; color: Sys.ram > 0.9 ? Theme.aviso : Theme.tenue }
-            Item {
-                width: ram.width; height: Theme.linea
-                Puntos { id: ram; y: 12; valor: Sys.ram; n: 5; d: 6; spacing: 3 }
-            }
-        }
-
-        Row {
-            spacing: Theme.ch / 2
-            Ico { text: bar.redIcono; color: bar.red === "sin red" ? Theme.aviso : Theme.tenue }
-            T { text: bar.red; color: bar.red === "sin red" ? Theme.aviso : Theme.texto }
+        Ico {
+            text: bar.redIcono
+            color: bar.sinRed ? Theme.aviso : Theme.tenue
             HoverHandler { cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: Sys.sh("command -v omarchy-launch-wifi >/dev/null && exec omarchy-launch-wifi; exec xdg-terminal-exec nmtui") }
         }
-
         Row {
-            id: vol
             spacing: Theme.ch / 2
-            readonly property var a: bar.sink && bar.sink.audio ? bar.sink.audio : null
-            Ico { text: Iconos.volumen(vol.a ? vol.a.volume : 0, !vol.a || vol.a.muted) }
+            Ico { text: Iconos.volumen(bar.audio ? bar.audio.volume : 0, !bar.audio || bar.audio.muted) }
             T {
-                text: !vol.a ? "--" : vol.a.muted ? "mute" : Math.round(vol.a.volume * 100) + "%"
-                color: vol.a && vol.a.muted ? Theme.tenue : Theme.texto
+                visible: est.porcentajes
+                text: !bar.audio ? "--" : bar.audio.muted ? "mute" : Math.round(bar.audio.volume * 100) + "%"
+                color: bar.audio && bar.audio.muted ? Theme.tenue : Theme.texto
             }
             HoverHandler { cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: if (vol.a) vol.a.muted = !vol.a.muted }
+            TapHandler { onTapped: if (bar.audio) bar.audio.muted = !bar.audio.muted }
             WheelHandler {
-                onWheel: e => { if (vol.a) vol.a.volume = Math.max(0, Math.min(1.5, vol.a.volume + (e.angleDelta.y > 0 ? 0.05 : -0.05))) }
+                onWheel: ev => { if (bar.audio) bar.audio.volume = Math.max(0, Math.min(1.5, bar.audio.volume + (ev.angleDelta.y > 0 ? 0.05 : -0.05))) }
             }
         }
-
         Row {
-            id: bat
             spacing: Theme.ch / 2
-            visible: !!(bar.bat && bar.bat.isLaptopBattery)
-            readonly property int pct: bar.bat ? Math.round(bar.bat.percentage * 100) : 0
-            readonly property bool carga: !!bar.bat && (bar.bat.state === UPowerDeviceState.Charging || bar.bat.state === UPowerDeviceState.FullyCharged)
-            readonly property color tono: !carga && pct <= 15 ? Theme.peligro : !carga && pct <= 30 ? Theme.aviso : Theme.texto
-            Ico { text: Iconos.bateria(bat.pct, bat.carga); color: bat.tono === Theme.texto ? Theme.tenue : bat.tono }
-            T { text: bat.pct + "%"; color: bat.tono }
+            visible: bar.hayBateria
+            Ico { text: Iconos.bateria(bar.pct, bar.carga); color: bar.tonoBat === Theme.texto ? Theme.tenue : bar.tonoBat }
+            T { text: bar.pct + "%"; color: bar.tonoBat }
         }
+    }
 
-        Ico {
-            text: Iconos.apagar
-            color: zp.containsMouse ? Theme.tinta : Theme.tenue
-            MouseArea {
-                id: zp; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                onClicked: Sys.sh("command -v omarchy-menu >/dev/null && exec omarchy-menu system; command -v wlogout >/dev/null && exec wlogout; exec loginctl lock-session")
-            }
-        }
+    // ── ultra: la batería solo cuando importa, a la izquierda de la hora ──
+    Row {
+        visible: bar.estilo === "ultra" && bar.hayBateria && !bar.carga && bar.pct <= 30
+        x: reloj.x - width - 2 * Theme.ch
+        y: bar.cy
+        spacing: Theme.ch / 2
+        Ico { text: Iconos.bateria(bar.pct, false); color: bar.tonoBat }
+        T { text: bar.pct + "%"; color: bar.tonoBat }
     }
 }

@@ -14,4 +14,8 @@ Text {
     color: Theme.texto
     elide: Text.ElideRight
     renderType: Text.NativeRendering
+    // Línea de altura fija (la de Theme.linea, a escala del tamaño): Monocraft trae 27 px
+    // de serie a 18 y así cabe en la misma rejilla que el resto.
+    lineHeightMode: Text.FixedHeight
+    lineHeight: Math.round(Theme.linea * font.pixelSize / Theme.px)
 }

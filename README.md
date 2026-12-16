@@ -200,7 +200,7 @@ Al actualizar Serpantinum se pierden los cambios en su código: vuelve a ejecuta
 
 ## Shell ZerØ (experimental)
 
-Un shell de escritorio propio en Quickshell (`shell/`), en el mismo estilo que los temas: barra con escritorios en chips (número e icono de la app que hay en cada uno), título con el icono de la app, fecha y hora, bandeja, CPU y RAM en puntos, y red, volumen y batería con iconos Nerd Font que cambian con el nivel; widgets de escritorio (reloj grande, sistema con medidores de puntos, notas, chats, ZeroStudy y espectro de audio en rejilla de puntos); notificaciones y OSD en cajas TTY de 1 px. Lee la paleta de `theme.json`, así que sigue al tema activo.
+Un shell de escritorio propio en Quickshell (`shell/`), en el mismo estilo que los temas: barra mínima (escritorios en puntos, lo que suena, la hora, bandeja y red, volumen y batería con iconos Nerd Font que cambian con el nivel), panel de música con letra y ecualizador, panel de reloj con el tiempo y el calendario; widgets de escritorio (reloj grande, sistema con medidores de puntos, notas, chats, ZeroStudy y espectro de audio en rejilla de puntos); notificaciones y OSD en cajas TTY de 1 px. Lee la paleta de `theme.json`, así que sigue al tema activo.
 
 Está pensado como sustituto de Serpantinum, no para convivir con él: los dos quieren la barra y las notificaciones. Por eso instalarlo no cambia nada; el cambio es un comando y se deshace con otro:
 
@@ -218,6 +218,26 @@ zerolayer shell status          # qué está activo y si el escalado es a píxel
 **Aplicaciones abiertas desde Serpantinum.** Lo que se lanza desde un servicio de systemd hereda su cgroup, y parar el servicio mata también esas aplicaciones. Por eso `zerolayer shell on` comprueba antes si hay aplicaciones colgando de `serpantinum-personal.service` (o de la unidad propia, en `off`) y, si las hay, no cambia nada y te las enseña. Ciérralas, o usa `zerolayer shell on --rescatar`, que las mueve a un scope propio (`systemd-run --user --scope`) antes de parar el servicio. El shell ZerØ lanza todo así desde el principio (`shell/lanzar.sh`), de modo que con él el problema no se repite.
 
 **Píxel exacto.** `modules/shell/run.sh` calcula la escala del monitor interno y arranca Quickshell con `QT_SCALE_FACTOR` = 1/escala, así que una unidad de QML es un píxel físico; textos, bordes y puntos caen en la rejilla. El texto usa el renderizado nativo con hinting completo y sin suavizado, que deja Departure Mono en dos colores. Limitación: `QT_SCALE_FACTOR` es global, de modo que un segundo monitor con otra escala no queda a píxel exacto.
+
+### Barra y paneles
+
+Todo se ajusta en `~/.config/zerolayer/shell.json` (opcional, se relee en caliente):
+
+```json
+{
+  "barra": "minima",
+  "fuente": "Monocraft",
+  "ubicacion": { "ciudad": "Lisboa", "lat": 38.72, "lon": -9.14 }
+}
+```
+
+- **`barra`**: `minima` (puntos de escritorio, la hora en el centro, red, volumen y batería), `numeros` (números, fecha y porcentajes), `izquierda` (la hora junto a los escritorios) o `ultra` (escritorios y hora; la batería solo si baja del 30 %). Ninguna lleva título de ventana ni botones: eso se hace con el teclado.
+- **`fuente`**: la del shell, si no quieres la del tema. Departure Mono (22 px) y Monocraft (18 px, líneas de 22) tienen sus medidas a píxel exacto.
+- **Lo que suena** (cualquier reproductor MPRIS: Spotify, cliamp, mpv, el navegador). Clic abre el panel, clic derecho pausa y la rueda cambia de pista. El panel trae portada pixelada, controles, progreso (clic para saltar) y dos pestañas: **letra** sincronizada de [LRCLIB](https://lrclib.net) y **ecualizador** de 10 bandas sobre EasyEffects (`shell/eq.py`), con presets propios (cine, voz, pop, rock, electrónica, hip hop, acústica, clásica, jazz, graves, noche) y los que tengas en EasyEffects. Teclas: espacio, ←/→ ±5 s, N/P, L, E y Esc. El botón «radio C418» reproduce en cliamp, en aleatorio y sin fin, tu lista local `Minecraft (C418)`; ZerØLayer no trae ni descarga música.
+- **Clic en la hora**: el tiempo de `ubicacion` ([Open-Meteo](https://open-meteo.com), sin cuenta), las próximas horas y el calendario del mes (rueda o ←/→ para cambiar de mes).
+- **Desde un atajo**: `qs -p ~/.local/share/zerolayer/shell/shell.qml ipc call zerolayer reloj|musica|cerrar|radio`. Abierto así, Wayland no le deja capturar el puntero: se cierra con Esc.
+
+Privacidad: el título y el artista de lo que suena van a lrclib.net para buscar la letra, y las coordenadas de `ubicacion` a api.open-meteo.com. Nada más sale del equipo.
 
 ## Pantalla de bloqueo (módulo `lock`)
 

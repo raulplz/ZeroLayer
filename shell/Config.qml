@@ -1,6 +1,6 @@
 pragma Singleton
 // ZerØ shell · ajustes del usuario.
-//   ~/.config/zerolayer/shell.json        qué widgets salen y dónde, notificaciones, barra
+//   ~/.config/zerolayer/shell.json        widgets, notificaciones, estilo de la barra y fuente
 //   ~/.config/zerolayer/serpantinum.json  notas y chats destacados (compartido con el módulo serpantinum)
 import QtQuick
 import Quickshell
@@ -16,6 +16,10 @@ Singleton {
     property bool espectro: true
     property bool notificaciones: true
     property bool osd: true
+    // Estilo de la barra: minima | numeros | izquierda | ultra (Bar.qml).
+    property string barra: "minima"
+    // Tiempo del panel del reloj (Open-Meteo): { "ciudad": "Lisboa", "lat": 38.72, "lon": -9.14 }.
+    property var ubicacion: null
     property string notesDir: home + "/Notas"
     property var chats: []
 
@@ -40,6 +44,10 @@ Singleton {
             if (typeof w.espectro === "boolean") root.espectro = w.espectro;
             if (typeof j.notificaciones === "boolean") root.notificaciones = j.notificaciones;
             if (typeof j.osd === "boolean") root.osd = j.osd;
+            if (typeof j.barra === "string") root.barra = j.barra.slice(0, 16);
+            const u = j.ubicacion;
+            root.ubicacion = u && isFinite(u.lat) && isFinite(u.lon) && Math.abs(u.lat) <= 90 && Math.abs(u.lon) <= 180
+                ? { ciudad: String(u.ciudad || "").slice(0, 32), lat: Number(u.lat), lon: Number(u.lon) } : null;
         }
     }
 

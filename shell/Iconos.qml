@@ -64,4 +64,35 @@ Singleton {
         if (pct >= 95) return g(0xf0079);
         return g(0xf007a + Math.min(8, Math.max(0, Math.floor(pct / 10) - 1)));
     }
+
+    // ── música ──
+    readonly property string play: g(0xf040a)
+    readonly property string pausa: g(0xf03e4)
+    readonly property string siguiente: g(0xf04ad)
+    readonly property string anterior: g(0xf04ae)
+    readonly property string musica: g(0xf075a)
+    readonly property string peli: g(0xf0381)
+    readonly property string letra: g(0xf0f8d)
+    readonly property string eq: g(0xf00ec)
+
+    // ── tiempo ──
+    readonly property string gota: g(0xf058c)
+    readonly property string viento: g(0xf059d)
+    readonly property string amanecer: g(0xf059c)
+    readonly property string ocaso: g(0xf059b)
+    readonly property string izquierda: g(0xf0141)
+    readonly property string derecha: g(0xf0142)
+    // Código WMO de Open-Meteo → icono (de día o de noche).
+    function tiempo(codigo, dia) {
+        const c = codigo;
+        if (c === 0) return g(dia ? 0xf0599 : 0xf0594);
+        if (c <= 2) return g(dia ? 0xf0595 : 0xf0f31);
+        if (c === 3) return g(0xf0590);
+        if (c <= 48) return g(0xf0591);
+        if (c <= 57) return g(0xf0f33);
+        if (c <= 67 || (c >= 80 && c <= 81)) return g(0xf0597);
+        if (c === 82) return g(0xf0596);
+        if (c <= 77 || (c >= 85 && c <= 86)) return g(0xf0598);
+        return g(0xf0593);
+    }
 }

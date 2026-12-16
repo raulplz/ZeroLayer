@@ -4,8 +4,11 @@ pragma Singleton
 //
 // Píxeles exactos: el lanzador (modules/shell/run.sh) arranca quickshell con
 // QT_SCALE_FACTOR = 1 / escala del monitor, así que aquí 1 unidad = 1 píxel físico.
-// Departure Mono está dibujada sobre una rejilla de 11 px: solo es nítida a 11, 22, 44…
-// A 22 px cada carácter mide 14 × 28 (ascendente 22, descendente 6).
+// Las fuentes de píxel solo son nítidas a múltiplos de su rejilla; las medidas salen de la
+// fuente (medidas()):
+//   Departure Mono: rejilla de 11 px; a 22 px cada carácter mide 14 × 28.
+//   Monocraft: 1 píxel del dibujo = 1/9 de em; a 18 px mide 12 × 27, con líneas de 22.
+// La fuente es la del tema (theme.json) salvo que shell.json diga otra: "fuente": "Monocraft".
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -26,17 +29,24 @@ Singleton {
     property color ok: "#93c89c"
     property color aviso: "#d9c27c"
     property color peligro: "#e0707a"
-    property string mono: "DepartureMono Nerd Font"
+    property string monoTema: "DepartureMono Nerd Font"
+    property string fuenteShell: ""
+    readonly property string mono: fuenteShell || monoTema
     property string nombre: "ZERØ Dot"
     property string fondoPantalla: ""
     property bool claro: false
 
-    readonly property int px: 22          // texto
-    readonly property int pxGrande: 44
-    readonly property int pxEnorme: 88    // reloj del escritorio
-    readonly property int ch: 14          // ancho de un carácter a 22 px
-    readonly property int linea: 28       // alto de una línea a 22 px
-    readonly property int barra: 40       // alto de la barra
+    function medidas(f) {
+        if (/monocraft/i.test(f)) return { px: 18, grande: 36, enorme: 72, ch: 12, linea: 22, barra: 30 };
+        return { px: 22, grande: 44, enorme: 88, ch: 14, linea: 28, barra: 40 };
+    }
+    readonly property var m: medidas(mono)
+    readonly property int px: m.px              // texto
+    readonly property int pxGrande: m.grande
+    readonly property int pxEnorme: m.enorme    // reloj del escritorio
+    readonly property int ch: m.ch              // ancho de un carácter a px
+    readonly property int linea: m.linea        // alto de una línea a px
+    readonly property int barra: m.barra        // alto de la barra
 
     // Las ventanas (capas de Wayland) se miden en píxeles lógicos enteros: con escala 1,25
     // solo caen en píxel exacto los tamaños múltiplos de 5. El lanzador calcula ese «grano».
@@ -62,6 +72,19 @@ Singleton {
         onLoadFailed: {}
     }
 
+    FileView {
+        path: root.configDir + "/shell.json"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoadFailed: root.fuenteShell = ""
+        onLoaded: {
+            let j;
+            try { j = JSON.parse(text()) } catch (e) { return }
+            root.fuenteShell = typeof j.fuente === "string" && j.fuente.length < 80 ? j.fuente : "";
+        }
+    }
+
     function aplicar(txt) {
         let j;
         try { j = JSON.parse(txt) } catch (e) { return }
@@ -78,7 +101,7 @@ Singleton {
         if (hex(c.ok)) ok = c.ok;
         if (hex(c.aviso)) aviso = c.aviso;
         if (hex(c.peligro)) peligro = c.peligro;
-        if (j.fuentes && typeof j.fuentes.mono === "string" && j.fuentes.mono.length < 80) mono = j.fuentes.mono;
+        if (j.fuentes && typeof j.fuentes.mono === "string" && j.fuentes.mono.length < 80) monoTema = j.fuentes.mono;
         if (typeof j.nombre === "string") nombre = j.nombre.slice(0, 40);
         if (typeof j.fondo_pantalla === "string" && j.fondo_pantalla.startsWith("/")) fondoPantalla = j.fondo_pantalla;
         claro = j.modo === "light";

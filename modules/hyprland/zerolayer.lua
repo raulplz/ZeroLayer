@@ -19,3 +19,10 @@ hl.config({
 -- Cambio de escritorio corto y deslizante; ventanas que aparecen sin rebote.
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "windows", enabled = true, speed = 2, bezier = "easeOutQuint", style = "popin 96%" })
+
+-- Sin barras de título: Omarchy pone una (−, □, ◫, ×) a cada ventana flotante con su
+-- complemento hyprbars. Aquí las ventanas se mueven, cierran y redimensionan con el teclado
+-- (Super + W, Super + T, Super + arrastrar). Este archivo carga después del de Omarchy.
+if hl.plugin and hl.plugin.hyprbars then
+  hl.config({ plugin = { hyprbars = { enabled = false } } })
+end
