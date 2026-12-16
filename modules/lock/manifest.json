@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "zerolayer.lock",
   "name": "ZerØLayer Lock Screen",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": "ZerØLayer",
-  "description": "Pantalla de bloqueo Frost: hora grande, «dispositivo / distro» y color del tema ZERØ activo.",
+  "description": "Pantalla de bloqueo ZERØ Dot: Ø en puntos, hora en Departure Mono y caja TTY de 1 px, a píxel exacto.",
   "omarchy": {
     "capabilities": [
       "authentication"

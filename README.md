@@ -1,10 +1,10 @@
 # Ø ZerØLayer
 
-**ZeroLayer** (ZerØLayer) es una capa de estética **Frost** para [Omarchy](https://omarchy.org): azul hielo sobre negro, esquinas suaves, desenfoque, un arranque limpio y, si usas Serpantinum, un escritorio con widgets propios. No sustituye a Omarchy. Se instala encima, por módulos, y se puede deshacer entera.
+**ZeroLayer** (ZerØLayer) es una capa de estética para [Omarchy](https://omarchy.org). Desde la 0.6 su familia es **ZERØ Dot**, en estilo halftone / TTY: negro puro, el Ø en trama de puntos, letra de píxel (Departure Mono), bordes de 1 px y nada de cristal. Trae también una pantalla de bloqueo y un arranque a juego, un shell de escritorio propio (experimental) y, si usas Serpantinum, widgets para su escritorio. No sustituye a Omarchy: se instala encima, por módulos, y se puede deshacer entera.
 
 > Antes se llamaba **FrostLayer**. Si lo tenías instalado, el instalador de una línea lo migra solo (carpeta, estado y bloques marcados) y el comando `frostlayer` sigue funcionando como alias de `zerolayer`.
 
-![Fondo Frost](docs/fondo.png)
+![ZERØ Dot](modules/theme/themes/zero-dot/preview.png)
 
 ## Instalar
 
@@ -33,35 +33,36 @@ git clone https://github.com/raulplz/ZeroLayer.git ~/.local/share/zerolayer
 
 | Módulo | Por defecto | Qué hace |
 |---|---|---|
-| `theme` | sí | Siete temas ZERØ para Omarchy (`zero-frost`, `zero-corp`, `zero-neon`, `zero-phosphor`, `zero-amber`, `zero-void`, `zero-mono`) con paleta, fondo a la resolución de tu monitor e iconos de carpeta propios. Escribe `~/.config/zerolayer/theme.json` al cambiar de tema (ver «Temas ZERØ»). |
-| `hyprland` | sí | Esquinas de 14 px, márgenes, desenfoque, atenuado leve de ventanas inactivas y animación de escritorios en deslizamiento. |
-| `gtk` | sí | Colores Frost en aplicaciones GTK3/GTK4 (Nautilus, ajustes…). |
-| `boot` | no | Arranque que sigue al tema activo: menú de Limine (colores, tu fondo de escritorio y datos del sistema) y pantallas de contraseña de disco y de sesión con el logo ZERØ. Pide sudo una vez para instalar un servicio de systemd. |
+| `theme` | sí | Seis temas ZERØ Dot para Omarchy (`zero-dot`, `zero-dot-green`, `zero-dot-amber`, `zero-dot-ice`, `zero-dot-red`, `zero-dot-paper`) con paleta, fondo a la resolución de tu monitor e iconos de carpeta propios. Escribe `~/.config/zerolayer/theme.json` al cambiar de tema (ver «Temas ZERØ Dot»). |
+| `hyprland` | sí | Hyprland Dot: esquinas rectas, borde de 1 px en la tinta del tema, sin cristal y transiciones cortas. |
+| `gtk` | sí | Colores del tema activo en aplicaciones GTK3/GTK4 (Nautilus, ajustes…). |
+| `boot` | no | Arranque que sigue al tema activo: menú de Limine (colores, tu fondo de escritorio o el Ø de puntos, y datos del sistema). En Omarchy anterior a 4.6 también las pantallas de contraseña de disco (Plymouth) y de sesión (SDDM). Pide sudo una vez para instalar un servicio de systemd. |
 | `brave` | no | Brave más limpio: pestañas verticales plegadas, nueva pestaña Frost con solo el reloj, sin botones de Leo/Wallet/Rewards/News y ahorro de memoria. Brave debe estar cerrado. |
-| `lock` | no | Pantalla de bloqueo Frost: plugin `zerolayer.lock` del shell de Omarchy (derivado de `omarchy.lock`, MIT) con hora grande y «DISPOSITIVO / DISTRO» bajo ella, en el segundo acento del tema ZERØ activo. Desactiva `omarchy.lock` y otros bloqueos activos y los reactiva al desinstalar. |
+| `lock` | no | Pantalla de bloqueo ZERØ Dot: plugin `zerolayer.lock` del shell de Omarchy (derivado de `omarchy.lock`, MIT) con el Ø de puntos, la hora en Departure Mono, «dispositivo // distro» y una caja de contraseña TTY de 1 px, a píxel exacto y con la paleta del tema. Desactiva `omarchy.lock` y otros bloqueos activos y los reactiva al desinstalar. |
 | `serpantinum` | no | Escritorio para [Serpantinum](https://github.com/ilyamiro/serpantinum): notas `.md`, chats destacados de Claude Code o Codex, tu GitHub, espectro de audio «hacker» y widgets solo en escritorios vacíos. Requiere Serpantinum instalado. |
+| `shell` | no | Shell ZerØ (experimental): barra, widgets de escritorio, notificaciones y OSD propios en Quickshell, a píxel exacto. Instalarlo no lo activa; se cambia con `zerolayer shell on` y se vuelve con `zerolayer shell off` (ver «Shell ZerØ»). |
 
-![Arranque Frost](docs/arranque.png)
+## Temas ZERØ Dot
 
-## Temas ZERØ
+El módulo `theme` instala seis temas completos de Omarchy. Todos comparten el mismo emblema, el Ø en trama de puntos (`modules/theme/zero-dots.json`, una rejilla de 25 × 31 con dos tamaños de punto), y cambian solo la tinta. Cada uno trae su paleta, un fondo a la resolución de tu monitor (de 1920×1080 a 3840×2160, también ultrawide), sus iconos de carpeta y su vista previa, así que también aparecen en el menú nativo de temas de Omarchy (Super + Alt + Espacio → Estilo → Tema). La letra es Departure Mono Nerd Font.
 
-El módulo `theme` instala siete temas completos de Omarchy. Cada uno trae su paleta, un fondo a la resolución de tu monitor (1920×1200, 1920×1080 o 2560×1440), sus iconos de carpeta y su vista previa. Por eso también aparecen en el menú nativo de temas de Omarchy (Super + Alt + Espacio → Estilo → Tema).
-
-| Tema | Nombre | Acento | Idea |
+| Tema | Nombre | Tinta | Idea |
 |---|---|---|---|
-| `zero-frost` | ZERØ Frost | `#4da3ff` | Azul hielo sobre negro: anillo HUD, circuitos, nieve y paneles de lectura. Es el de siempre. |
-| `zero-corp` | ZERØ Corp | `#e8182c` | Rojo y negro corporativo, kanji 零, katakana y franjas de seguridad. |
-| `zero-neon` | ZERØ Neon | `#ff2bd6` | Barrio de neón con lluvia y rejilla al horizonte; cian `#22e5ff` como segundo acento. |
-| `zero-phosphor` | ZERØ Phosphor | `#39ff6a` | Terminal de fósforo verde, líneas de barrido y brillo de tubo. |
-| `zero-amber` | ZERØ Amber | `#ffb000` | Laboratorio de señal en ámbar, retícula de osciloscopio. |
-| `zero-void` | ZERØ Void | `#a879ff` | Vacío ultravioleta, nebulosa y un Ø enorme. |
-| `zero-mono` | ZERØ Mono | `#f2f2f2` | Negro puro con detalles en blanco: retícula, anillos finos y un Ø de tiza. |
+| `zero-dot` | ZERØ Dot | `#f2f2f2` | Negro puro y puntos blancos: el Ø en trama, sin color. Es el predeterminado. |
+| `zero-dot-green` | ZERØ Dot Green | `#8dffa8` | Halftone sobre negro con tinta de fósforo verde. |
+| `zero-dot-amber` | ZERØ Dot Amber | `#ffb547` | Halftone sobre negro con tinta ámbar de monitor antiguo. |
+| `zero-dot-ice` | ZERØ Dot Ice | `#9cc9ff` | Halftone sobre negro con tinta azul hielo: el Frost, en minimal. |
+| `zero-dot-red` | ZERØ Dot Red | `#ff4a4a` | Halftone sobre negro con tinta rojo señal. |
+| `zero-dot-paper` | ZERØ Dot Paper | `#141414` | Papel hueso y puntos de tinta negra (tema claro); el rojo, solo para errores. |
 
-![Escritorio con ZERØ Frost, Corp y Neon](docs/img/escritorio-frost.png)
+| | |
+|---|---|
+| ![ZERØ Dot Green](modules/theme/themes/zero-dot-green/preview.png) | ![ZERØ Dot Amber](modules/theme/themes/zero-dot-amber/preview.png) |
+| ![ZERØ Dot Ice](modules/theme/themes/zero-dot-ice/preview.png) | ![ZERØ Dot Paper](modules/theme/themes/zero-dot-paper/preview.png) |
 
-![ZERØ Corp](docs/img/escritorio-corp.png)
+### Los temas de la 0.5 (archivo)
 
-![ZERØ Neon](docs/img/escritorio-neon.png)
+Los siete temas anteriores (Frost, Corp, Neon, Phosphor, Amber, Void y Mono) se retiraron en la 0.6. No se pierden: al actualizar, el módulo mueve los que tuvieras instalados a `~/Imágenes/ZeroLayer-archivo/temas-v0.5/` (o la carpeta de imágenes de tu idioma) en vez de borrarlos, y el repositorio los conserva con sus fondos, iconos y generador en [`archivo/v0.5-temas`](archivo/README.md), donde se explica cómo volver a instalar uno a mano.
 
 ### Cómo elegir
 
@@ -74,7 +75,7 @@ zerolayer theme update        # regenera los temas instalados y reaplica el acti
 zerolayer theme --menu        # fuerza el menú de imágenes (útil para un atajo de teclado)
 ```
 
-Al instalar, si ya usas un tema ZERØ se queda; si no, arranca con `zero-frost`. Para empezar con otro: `ZEROLAYER_THEME=corp zerolayer install theme`.
+Al instalar, si ya usas un tema ZERØ Dot se queda; si no, arranca con `zero-dot`. Para empezar con otro: `ZEROLAYER_THEME=zero-dot-green zerolayer install theme`.
 
 ### Qué hace el hook
 
@@ -86,7 +87,25 @@ Lo leen ZeroStudy, ZeroAgents y los widgets de Serpantinum, que cambian de color
 
 `zerolayer uninstall theme` quita el hook, los temas y los iconos ZERØ, devuelve la paleta original de Serpantinum y borra `theme.json`. Si sigues en un tema ZERØ, antes vuelve al tema y al fondo que tenías al instalar. Solo quita lo que lleva la marca `.zerolayer`; tus otros temas no se tocan. Si no había un tema anterior guardado (por ejemplo, instalaste estando ya en un tema ZERØ), elige otro en el menú de Omarchy.
 
-Los fondos y las paletas se generan con `modules/theme/generar.py`. Para cambiar una paleta, edita `TEMAS` en ese archivo y regenera con `uv run --with pillow modules/theme/generar.py [id] [--solo-datos]`. Usar los temas no necesita nada de esto.
+Los fondos, las paletas, los iconos y los logos se generan con `modules/theme/halftone.py`. Para cambiar una paleta, edita `TEMAS` en ese archivo y regenera con `uv run --with pillow modules/theme/halftone.py [id] [--solo-datos]`; `--arranque` regenera solo el logo del arranque (`modules/boot/zero-logo.png`). Usar los temas no necesita nada de esto.
+
+### Terminal nítida con Departure Mono
+
+Departure Mono es una fuente de píxel dibujada en una rejilla de 11 px: solo se ve nítida cuando su tamaño en píxeles **físicos** es múltiplo de 11 (11, 22, 33…). A cualquier otro tamaño la terminal la reescala y los bordes de las letras se difuminan. En foot el tamaño va en puntos, así que se calcula así:
+
+```
+puntos = píxeles × 72 / 96 / escala
+```
+
+Con escala 1 (1920×1080 sin escalar): `size=8.25` da 11 px y `size=16.5` da 22 px. Con escala 1,25 (por ejemplo 1920×1200 a 1,25): `size=13.2` da 22 px. Con escala 2: `size=8.25` da 22 px. En `~/.config/foot/foot.ini`:
+
+```ini
+font=DepartureMono Nerd Font:size=13.2
+font-italic=DepartureMono Nerd Font:size=13.2
+font-bold-italic=DepartureMono Nerd Font:size=13.2:weight=bold
+```
+
+Las dos últimas líneas evitan la cursiva sintética, que se inclina fuera de la rejilla y se emborrona; la negrita sintética sí cae en la rejilla. Si cambias la escala del monitor, recalcula el tamaño. `omarchy-font-set` respeta el tamaño que hayas puesto.
 
 ## Escritorio Serpantinum
 
@@ -179,9 +198,40 @@ Todo queda en `~/.config/zerolayer/serpantinum.json`, que el escritorio relee en
 
 Al actualizar Serpantinum se pierden los cambios en su código: vuelve a ejecutar `zerolayer install serpantinum`. Desinstalar devuelve el código de Serpantinum a su estado original y recupera tu disposición anterior; tus notas y la configuración se quedan.
 
-### Arranque con tema (módulo `boot`)
+## Shell ZerØ (experimental)
 
-`zerolayer install boot` instala el servicio `zerolayer-boot` (systemd, como root). Vigila `~/.config/zerolayer/theme.json` y, al cambiar de tema, reescribe la cabecera de `/boot/limine.conf` (paleta, marca, fondo), la pantalla de contraseña de disco (Plymouth) y la de sesión (SDDM); regenerar la imagen de arranque tarda ~1 min (si cambias de tema mientras tanto, al terminar vuelve a aplicar el último). Si `omarchy update` restaura la pantalla de Omarchy, se vuelve a aplicar sola.
+Un shell de escritorio propio en Quickshell (`shell/`), en el mismo estilo que los temas: barra con escritorios en chips de texto, reloj, bandeja, CPU en puntos, red, volumen y batería; widgets de escritorio (reloj grande, sistema con medidores de puntos, notas, chats, ZeroStudy y espectro de audio en rejilla de puntos); notificaciones y OSD en cajas TTY de 1 px. Lee la paleta de `theme.json`, así que sigue al tema activo.
+
+Está pensado como sustituto de Serpantinum, no para convivir con él: los dos quieren la barra y las notificaciones. Por eso instalarlo no cambia nada; el cambio es un comando y se deshace con otro:
+
+```bash
+zerolayer shell prueba [seg]    # lo lanza junto a lo que tengas, sin notificaciones, unos segundos
+zerolayer shell vitrina [seg]   # igual, pero encima de todo y con el fondo: para verlo entero
+zerolayer install shell         # instala la unidad de systemd (no la activa)
+zerolayer shell on              # cambia: para Serpantinum y arranca el shell ZerØ
+zerolayer shell off             # vuelve exactamente a lo que tenías antes del «on»
+zerolayer shell status          # qué está activo y si el escalado es a píxel exacto
+```
+
+`on` guarda antes el estado (si Serpantinum estaba habilitado y en marcha, los plugins de notificaciones y OSD de Omarchy y si su barra estaba oculta) y `off` lo restaura. Si a los dos segundos el shell no está en marcha, `on` lo deshace solo.
+
+**Aplicaciones abiertas desde Serpantinum.** Lo que se lanza desde un servicio de systemd hereda su cgroup, y parar el servicio mata también esas aplicaciones. Por eso `zerolayer shell on` comprueba antes si hay aplicaciones colgando de `serpantinum-personal.service` (o de la unidad propia, en `off`) y, si las hay, no cambia nada y te las enseña. Ciérralas, o usa `zerolayer shell on --rescatar`, que las mueve a un scope propio (`systemd-run --user --scope`) antes de parar el servicio. El shell ZerØ lanza todo así desde el principio (`shell/lanzar.sh`), de modo que con él el problema no se repite.
+
+**Píxel exacto.** `modules/shell/run.sh` calcula la escala del monitor interno y arranca Quickshell con `QT_SCALE_FACTOR` = 1/escala, así que una unidad de QML es un píxel físico; textos, bordes y puntos caen en la rejilla. El texto usa el renderizado nativo con hinting completo y sin suavizado, que deja Departure Mono en dos colores. Limitación: `QT_SCALE_FACTOR` es global, de modo que un segundo monitor con otra escala no queda a píxel exacto.
+
+## Pantalla de bloqueo (módulo `lock`)
+
+![Pantalla de bloqueo ZERØ Dot](docs/img/bloqueo-dot.png)
+
+`zerolayer install lock` instala el plugin `zerolayer.lock` en el shell de Omarchy y desactiva el bloqueo que tuvieras (se reactiva al desinstalar). Se dibuja a píxel exacto con la escala real de la pantalla: el Ø con los mismos puntos que el logo, la hora en Departure Mono a 88 px, la fecha, una caja de contraseña `>` con cursor de bloque y, debajo, «dispositivo // distro». Los errores ponen el Ø y la caja en el color de peligro del tema. Si hay un lector de huellas configurado aparece su icono y también se desbloquea tocándolo. Esc o Ctrl+U vacían la contraseña. Para verla sin bloquear: `omarchy-shell lock preview` (un clic la cierra).
+
+## Arranque con tema (módulo `boot`)
+
+`zerolayer install boot` instala el servicio `zerolayer-boot` (systemd, como root). Vigila `~/.config/zerolayer/theme.json` y, al cambiar de tema, reescribe la cabecera de `/boot/limine.conf` (paleta, marca y fondo: tu fondo de escritorio o, si el tema no tiene, una rejilla con el Ø de puntos ampliado a escala entera).
+
+En Omarchy anterior a 4.6 también tematiza la pantalla de contraseña de disco (Plymouth) y la de sesión (SDDM) con el logo del Ø; regenerar la imagen de arranque tarda ~1 min (si cambias de tema mientras tanto, al terminar vuelve a aplicar el último) y, si `omarchy update` restaura la pantalla de Omarchy, se vuelve a aplicar sola. Omarchy 4.6 sustituye Plymouth por su propio splash (`omarchy-splash`, en el initramfs) y SDDM por greetd. Los dos toman ya los colores del tema por su cuenta, pero su logotipo de Omarchy va fijo en el código, así que el servicio detecta el cambio (con la misma regla que `/etc/mkinitcpio.conf.d/00-omarchy-hooks.conf`) y solo toca Limine. Tras actualizar a Omarchy 4.6, reinstala el módulo (`zerolayer install boot`) para tener esta versión del servicio.
+
+![Logo de arranque](docs/img/logo-dot.png)
 
 Resolución: el fondo del menú se genera al tamaño exacto de tu pantalla (la interna, o el primer monitor conectado), con el fondo recortado para cubrirla y los adornos escalados, así que sirve en 1080p, 4K, ultrawide 21:9 o 32:9. Para fijarla a mano, añade `RES=3440x1440` a `/etc/zerolayer/boot.conf` y ejecuta `sudo systemctl start zerolayer-boot`. Si cambias de monitor, se recalcula en el siguiente cambio de tema o con ese mismo comando.
 
@@ -197,6 +247,7 @@ zerolayer list                  # módulos disponibles
 zerolayer configure serpantinum # tu GitHub y tus chats de IA destacados
 zerolayer configure widgets [perfil] # perfil de widgets del escritorio (asistente si no das perfil)
 zerolayer theme [id|list|status|update|--menu]  # temas ZERØ: menú, aplicar, listar, estado o regenerar
+zerolayer shell [on|off|status|prueba|vitrina]   # shell ZerØ (ver «Shell ZerØ»)
 zerolayer update                # baja la última versión y reaplica lo instalado
 ```
 
@@ -209,8 +260,9 @@ Ejemplos: `zerolayer install boot`, `ZEROLAYER_LOGO=~/mi-logo.png zerolayer inst
 - **Copias antes de tocar.** Cada archivo modificado se guarda en `~/.local/state/zerolayer/backups/`.
 - **Bloques marcados.** En `hyprland.lua` y `gtk.css` solo añade un bloque entre `>>> ZeroLayer` y `<<< ZeroLayer`. En Serpantinum, cada línea cambiada lleva la marca `ZeroLayer` y se deshace una a una. Tu configuración no se reescribe y reinstalar no duplica nada.
 - **Deshacer de verdad.** `zerolayer uninstall` devuelve los archivos a su estado anterior, vuelve a tu tema previo de Omarchy y quita solo lo que ZerØLayer creó.
-- **Hyprland con red.** Si la configuración Frost diera error al recargar, se retira sola.
+- **Hyprland con red.** Si la configuración de ZerØLayer diera error al recargar, se retira sola.
 - Tras un `omarchy update`, Omarchy puede restaurar su pantalla de arranque. Basta con `zerolayer install boot`.
+- **Bloqueo seguro.** La pantalla de bloqueo solo cambia la parte visual: la autenticación (PAM y huella) es la del plugin original de Omarchy.
 
 ## Qué no incluye (todavía)
 
@@ -220,7 +272,7 @@ Ejemplos: `zerolayer install boot`, `ZEROLAYER_LOGO=~/mi-logo.png zerolayer inst
 
 ## Requisitos
 
-Omarchy reciente (configuración de Hyprland en Lua), `git` y `gum` (ya vienen con Omarchy). `python3` para los módulos `brave` y `serpantinum`. Probado en Omarchy 4.0 y Serpantinum 2.3.0.
+Omarchy reciente (configuración de Hyprland en Lua), `git` y `gum` (ya vienen con Omarchy). `python3` para los módulos `brave`, `serpantinum` y `shell`. La fuente Departure Mono Nerd Font para que los temas Dot se vean como en las capturas. Probado en Omarchy 4.6.1 y Serpantinum 2.3.0.
 
 Para probarlo fuera de Omarchy, bajo tu responsabilidad: `ZEROLAYER_FORCE=1`.
 
@@ -239,7 +291,7 @@ Añadir un módulo es crear `modules/<nombre>/module.sh` con `MODULE_DESC`, `MOD
 
 ## English
 
-**ZeroLayer** (ZerØLayer, formerly FrostLayer) is a modular look for [Omarchy](https://omarchy.org). Version 0.3.1 ships six ZERØ themes (Frost, Corp, Neon, Phosphor, Amber, Void) with wallpapers sized to your monitor and folder icons; a hook keeps `~/.config/zerolayer/theme.json`, GTK and the Serpantinum palette in sync with whichever Omarchy theme is active (`zerolayer theme`, `zerolayer theme status`). It also adds Hyprland polish, an optional ZERØ boot screen, an optional cleaner Brave and an optional Serpantinum desktop with 15 widgets and six profiles (`zerolayer configure widgets`). Every change is backed up, wrapped in marked blocks and fully reversible.
+**ZeroLayer** (ZerØLayer, formerly FrostLayer) is a modular look for [Omarchy](https://omarchy.org). Version 0.6.0 ships the ZERØ Dot family: six halftone / TTY themes (Dot, Green, Amber, Ice, Red and the light Paper) built around a dotted Ø, Departure Mono and 1 px borders, with wallpapers sized to your monitor and folder icons. A hook keeps `~/.config/zerolayer/theme.json`, GTK and the Serpantinum palette in sync with whichever Omarchy theme is active (`zerolayer theme`). It also adds a flat Hyprland look, a pixel-exact lock screen, a themed Limine boot menu, an optional cleaner Brave, an optional Serpantinum desktop and an experimental Quickshell desktop shell you can switch to and back with one command (`zerolayer shell on|off|status`). The 0.5 themes live on in `archivo/`. Every change is backed up, wrapped in marked blocks and fully reversible.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/raulplz/ZeroLayer/main/install.sh | bash

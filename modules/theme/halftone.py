@@ -8,12 +8,14 @@ Uso (desde la raíz del repo, sin instalar nada global):
     uv run --with pillow modules/theme/halftone.py               # todo
     uv run --with pillow modules/theme/halftone.py zero-dot      # un tema
     uv run --with pillow modules/theme/halftone.py --solo-datos  # solo colors.toml, zerolayer.toml e iconos
+    uv run --with pillow modules/theme/halftone.py --arranque    # solo modules/boot/zero-logo.png
 
 Salida, junto a este archivo:
     themes/<id>/   colors.toml, icons.theme, zerolayer.toml, preview.png (y light.mode en los claros)
     fondos/<id>/   <id>-<ancho>x<alto>.png en las resoluciones de TAMANOS
     icons/Zero-<X>/ iconos de carpeta en los colores del tema
     logo/          zero-dots.svg, zero-dots-<tam>.png (blanco sobre transparente) y zero-dots.txt (ASCII)
+    ../boot/zero-logo.png  el Ø a píxel exacto para el arranque (lo colorea boot-sync con el acento)
 """
 import json
 import os
@@ -250,9 +252,30 @@ def logos():
             f.write("".join({"O": "● ", "o": "· "}.get(ch, "  ") for ch in fila).rstrip() + "\n")
 
 
+def logo_arranque(paso=14, grande=8, pequeno=4, margen=1):
+    """El Ø a píxel exacto, sin suavizado: cada punto es un octógono de píxeles enteros
+    (los mismos que dibuja la pantalla de bloqueo), blanco sobre transparente. Las pantallas
+    de arranque lo muestran a su tamaño, sin reescalar, así que no se emborrona."""
+    W, H = (COLS + 2 * margen) * paso, (FILAS + 2 * margen) * paso
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    blanco = (255, 255, 255, 255)
+    for c, f, r in puntos():
+        s = grande if r == R_GRANDE else pequeno
+        k = 2 if s >= 8 else 1
+        x = (c + margen) * paso + (paso - s) // 2
+        y = (f + margen) * paso + (paso - s) // 2
+        d.rectangle([x, y + k, x + s - 1, y + s - 1 - k], fill=blanco)
+        d.rectangle([x + k, y, x + s - 1 - k, y + s - 1], fill=blanco)
+    img.save(os.path.join(AQUI, "..", "boot", "zero-logo.png"), optimize=True)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     solo_datos = "--solo-datos" in sys.argv
+    if "--arranque" in sys.argv:
+        logo_arranque()
+        return
     ids = args or list(TEMAS)
     logos()
     for tid in ids:

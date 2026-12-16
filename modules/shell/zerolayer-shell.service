@@ -1,0 +1,15 @@
+# ZerØ shell de ZerØLayer (barra, escritorio, notificaciones y OSD).
+# Lo instala y lo activa «zerolayer shell on»; «zerolayer shell off» lo quita.
+# Las apps que abre van a su propio scope (shell/lanzar.sh): parar este servicio no las cierra.
+[Unit]
+Description=ZerØ shell (ZerØLayer)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=@RUN@
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

@@ -4,7 +4,9 @@
 #
 # Lee ~/.config/zerolayer/theme.json del usuario de /etc/zerolayer/boot.conf y aplica:
 #   · Limine: paleta, marca, fondo con detalles del sistema (cabecera de limine.conf)
-#   · Plymouth y SDDM (contraseña de disco y de sesión): colores y logo del tema
+#   · Plymouth y SDDM (contraseña de disco y de sesión): colores y logo del tema, solo si
+#     siguen en uso. Desde Omarchy 4.6 los sustituyen omarchy-splash (en el initramfs) y
+#     greetd, que toman los colores del tema por su cuenta (omarchy-theme-set-splash).
 # El JSON lo escribe un usuario sin privilegios, así que de él solo se aceptan colores
 # #RRGGBB, un id [a-z0-9-] y un nombre saneado; nada se usa como ruta ni como comando.
 # Los activos de Omarchy salen de /usr/share/omarchy (propiedad de root).
@@ -79,6 +81,19 @@ KVER=$(ls -1 /usr/lib/modules 2>/dev/null | sort -V | tail -1 || true)
 OVER=$(pacman -Q omarchy 2>/dev/null | awk '{print $2}' | sed 's/-[0-9]*$//' || true)
 HOST=$(hostname 2>/dev/null | tr 'a-z' 'A-Z' | tr -cd 'A-Z0-9-' | cut -c1-16)
 
+# ¿Sigue Plymouth en el initramfs? Misma regla que /etc/mkinitcpio.conf.d/00-omarchy-hooks.conf:
+# con el hook omarchy-splash y sway, seatd y quickshell instalados, Plymouth ya no entra.
+PLY_USO=1
+if [[ -e ${ZL_SPLASH_HOOK:-/etc/initcpio/install/omarchy-splash} ]] && command -v sway >/dev/null \
+   && command -v seatd-launch >/dev/null && command -v quickshell >/dev/null; then
+  PLY_USO=0
+fi
+[[ -n ${ZL_PLYMOUTH_USO:-} ]] && PLY_USO=$ZL_PLYMOUTH_USO
+[[ -d $PLY && -f $OMA/default/plymouth/omarchy.script ]] || PLY_USO=0
+# SDDM, solo si Omarchy aún trae su pantalla (en 4.6 la retiró al pasar a greetd).
+SDDM_USO=0
+[[ -d $SDDM && -f $OMA/default/sddm/omarchy/Main.qml ]] && SDDM_USO=1
+
 SRC_LOGO=$LIB/zero-logo.png
 [[ -f $SRC_LOGO ]] || die "falta $SRC_LOGO"
 STAGE=$(mktemp -d); trap 'rm -rf "$STAGE"' EXIT
@@ -116,8 +131,11 @@ T=$(k 80)
 mg -size ${T}x${T} "xc:#${C[fondo]}" -fill none -stroke "#$GRID" -strokewidth 1 \
   -draw "line 0,0 $((T-1)),0" -draw "line 0,0 0,$((T-1))" "$STAGE/tile.png"
 mg -size ${W}x${H} tile:"$STAGE/tile.png" "$STAGE/grid.png"
-LOGO_W=$(awk -v w="$W" -v h="$H" 'BEGIN{x=h*0.92; if (x>w*0.6) x=w*0.6; printf "%d", x}')
-mg "$STAGE/logo.png" -resize "${LOGO_W}x" -channel A -evaluate multiply .10 +channel "$STAGE/logo-faint.png"
+# Marca de agua: el logo ampliado un número entero de veces (vecino más próximo, sin
+# emborronar) hasta caber en el 60 % del ancho y el 80 % del alto.
+read -r LW LH < <(magick identify -format '%w %h\n' "$STAGE/logo.png")
+FACT=$(awk -v w="$W" -v h="$H" -v lw="$LW" -v lh="$LH" 'BEGIN{a=w*0.6/lw; b=h*0.8/lh; f=a<b?a:b; f=int(f); if (f<1) f=1; print f}')
+mg "$STAGE/logo.png" -filter point -resize "$((FACT * 100))%" -channel A -evaluate multiply .10 +channel "$STAGE/logo-faint.png"
 LEGIBLE=$(mezcla "${C[tenue]}" "${C[texto]}" .45)
 # Tu fondo de escritorio (fondo_pantalla del tema) como fondo del menú. Se lee con los
 # permisos del usuario, no con los de root, y solo se acepta si es un PNG o JPEG normal.
@@ -150,19 +168,25 @@ mg "$BASE" "${FAINT[@]}" \
   -fill "#$LEGIBLE" -gravity southeast -annotate +$((M+BR*40/100))+$((M+BR*38/100)) "OMARCHY ${OVER:-?}  ·  ${HOST:-PC}"$'\n'"LINUX ${KVER:-?}" \
   "$STAGE/wallpaper.png"
 
-# Plymouth y SDDM a partir de los activos originales de Omarchy.
-for a in bullet entry lock progress_bar; do
-  mg "$OMA/default/plymouth/$a.png" -channel RGB +level-colors "#${C[texto]}","#${C[texto]}" "$STAGE/$a.png"
-done
-for a in entry lock; do
-  mg "$STAGE/$a.png" -channel RGB +level-colors "#${C[peligro]}","#${C[peligro]}" "$STAGE/$a-failed.png"
-done
-rgb() { awk -v n="$((16#$1))" 'BEGIN{printf "%.3f", n/255}'; }
-sed -e "s/^Window.SetBackgroundTopColor.*/Window.SetBackgroundTopColor($(rgb "${C[fondo]:0:2}"), $(rgb "${C[fondo]:2:2}"), $(rgb "${C[fondo]:4:2}"));/" \
-    -e "s/^Window.SetBackgroundBottomColor.*/Window.SetBackgroundBottomColor($(rgb "${C[fondo]:0:2}"), $(rgb "${C[fondo]:2:2}"), $(rgb "${C[fondo]:4:2}"));/" \
-    "$OMA/default/plymouth/omarchy.script" >"$STAGE/omarchy.script"
-sed -e "s/#1a1b26/#__BG__/g" -e "s/#ffffff/#__TX__/g" -e "s/#__BG__/#${C[fondo]}/g" -e "s/#__TX__/#${C[texto]}/g" \
-    "$OMA/default/sddm/omarchy/Main.qml" >"$STAGE/Main.qml"
+# Plymouth y SDDM a partir de los activos originales de Omarchy (solo los que siguen en uso).
+if ((PLY_USO || SDDM_USO)); then
+  for a in bullet entry lock progress_bar; do
+    mg "$OMA/default/plymouth/$a.png" -channel RGB +level-colors "#${C[texto]}","#${C[texto]}" "$STAGE/$a.png"
+  done
+  for a in entry lock; do
+    mg "$STAGE/$a.png" -channel RGB +level-colors "#${C[peligro]}","#${C[peligro]}" "$STAGE/$a-failed.png"
+  done
+fi
+if ((PLY_USO)); then
+  rgb() { awk -v n="$((16#$1))" 'BEGIN{printf "%.3f", n/255}'; }
+  sed -e "s/^Window.SetBackgroundTopColor.*/Window.SetBackgroundTopColor($(rgb "${C[fondo]:0:2}"), $(rgb "${C[fondo]:2:2}"), $(rgb "${C[fondo]:4:2}"));/" \
+      -e "s/^Window.SetBackgroundBottomColor.*/Window.SetBackgroundBottomColor($(rgb "${C[fondo]:0:2}"), $(rgb "${C[fondo]:2:2}"), $(rgb "${C[fondo]:4:2}"));/" \
+      "$OMA/default/plymouth/omarchy.script" >"$STAGE/omarchy.script"
+fi
+if ((SDDM_USO)); then
+  sed -e "s/#1a1b26/#__BG__/g" -e "s/#ffffff/#__TX__/g" -e "s/#__BG__/#${C[fondo]}/g" -e "s/#__TX__/#${C[texto]}/g" \
+      "$OMA/default/sddm/omarchy/Main.qml" >"$STAGE/Main.qml"
+fi
 
 # Publica un archivo solo si cambió: 0 = cambiado, 1 = ya estaba igual. Un fallo aborta todo.
 publicar() {
@@ -176,7 +200,7 @@ publicar() {
 }
 
 # ---------- ¿hace falta? ----------
-huella=$(cat "$STAGE"/{wallpaper,logo,bullet,entry,lock,progress_bar,omarchy.script,Main.qml}* 2>/dev/null | sha256sum | cut -c1-16)
+huella=$( { cat "$STAGE"/{wallpaper,logo,bullet,entry,lock,progress_bar,omarchy.script,Main.qml}* 2>/dev/null; echo "uso:$PLY_USO$SDDM_USO"; } | sha256sum | cut -c1-16)
 aplicado=$STATE/aplicado
 vivo=$( { sha256sum "$PLY/logo.png" "$SDDM/Main.qml" 2>/dev/null || true; } | cut -c1-16 | tr -d '\n')
 if ((!FORCE)) && [[ -f $aplicado ]] && [[ $(cat "$aplicado") == "${huella%%-*}:${C[id]}:$vivo" ]]; then
@@ -240,11 +264,11 @@ fi
 
 # ---------- Plymouth y SDDM ----------
 cambio=0
-if [[ -d $PLY ]]; then
+if ((PLY_USO)); then
   publicar "$STAGE/logo.png" "$PLY/logo.png" && cambio=1
   for a in bullet.png entry.png lock.png progress_bar.png omarchy.script; do publicar "$STAGE/$a" "$PLY/$a" && cambio=1; done
 fi
-if [[ -d $SDDM ]]; then
+if ((SDDM_USO)); then
   publicar "$STAGE/logo.png" "$SDDM/logo.png" || true
   for a in bullet.png entry.png lock.png Main.qml; do publicar "$STAGE/$a" "$SDDM/$a" || true; done
   for a in entry lock; do publicar "$STAGE/$a-failed.png" "$SDDM/$a-failed.png" || true; done

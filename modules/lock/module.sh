@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Pantalla de bloqueo de ZerØLayer: un plugin de servicio del shell de Omarchy
-# (zerolayer.lock) derivado de omarchy.lock (MIT). Muestra la hora grande y bajo ella
-# «DISPOSITIVO / DISTRO» (DMI y os-release) con el segundo acento del tema ZERØ activo.
+# (zerolayer.lock) derivado de omarchy.lock (MIT). Estilo ZERØ Dot: el Ø en puntos, la hora
+# en Departure Mono y una caja TTY de 1 px, a píxel exacto y con la paleta de theme.json.
 # La autenticación (PAM y huella) es la del plugin original; al activarlo se desactivan
 # omarchy.lock y cualquier otro plugin de bloqueo activo (se recuerdan para deshacer).
 
-MODULE_DESC="Pantalla de bloqueo Frost (hora, dispositivo / distro, color del tema)"
+MODULE_DESC="Pantalla de bloqueo ZERØ Dot (Ø en puntos, hora, caja TTY, a píxel exacto)"
 MODULE_DEFAULT=0
 
 LOCK_ID="zerolayer.lock"
