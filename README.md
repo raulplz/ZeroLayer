@@ -41,6 +41,7 @@ git clone https://github.com/raulplz/ZeroLayer.git ~/.local/share/zerolayer
 | `lock` | no | Pantalla de bloqueo ZERØ Dot: plugin `zerolayer.lock` del shell de Omarchy (derivado de `omarchy.lock`, MIT) con el Ø de puntos, la hora en Departure Mono, «dispositivo // distro» y una caja de contraseña TTY de 1 px, a píxel exacto y con la paleta del tema. Desactiva `omarchy.lock` y otros bloqueos activos y los reactiva al desinstalar. |
 | `wifi` | no | Wifi ZERØ Dot en la barra de Omarchy: plugin `zerolayer.wifi`, propio (MIT), con las redes y su señal en puntos, la clave en la misma fila, desconectar, olvidar y wifi on/off. Ocupa el sitio de `omarchy.network` en la barra y lo devuelve al desinstalar. Usa NetworkManager. |
 | `music` | no | Música ZERØ Dot en la barra de Omarchy: plugin `zerolayer.music`, propio (MIT), con lo que suena (MPRIS), la portada pixelada, la letra sincronizada de LRCLIB y un ecualizador de 10 bandas en puntos sobre EasyEffects. |
+| `clock` | no | Reloj ZERØ Dot en la barra de Omarchy: plugin `zerolayer.clock`, propio (MIT). Al pulsar la hora, el tiempo de Open-Meteo (ahora y las próximas horas) y el calendario del mes. Ocupa el sitio de `omarchy.clock` con su mismo formato y lo devuelve al desinstalar. |
 | `serpantinum` | no | Escritorio para [Serpantinum](https://github.com/ilyamiro/serpantinum): notas `.md`, chats destacados de Claude Code o Codex, tu GitHub, espectro de audio «hacker» y widgets solo en escritorios vacíos. Requiere Serpantinum instalado. |
 | `shell` | no | Shell ZerØ (experimental): barra, widgets de escritorio, notificaciones y OSD propios en Quickshell, a píxel exacto. Instalarlo no lo activa; se cambia con `zerolayer shell on` y se vuelve con `zerolayer shell off` (ver «Shell ZerØ»). |
 
@@ -284,6 +285,25 @@ zerolayer uninstall music
 - **Ajustes:** `title false` deja solo el icono en la barra y `maxChars` limita el título (28 por defecto).
 
 **Solo la música, sin ZerØLayer.** Copia `modules/music/` (sin `module.sh`) a `~/.config/omarchy/plugins/zerolayer.music/`, y también `shell/eq.py` y `shell/lanzar.sh` si quieres el ecualizador. Después `omarchy plugin enable zerolayer.music` y `omarchy bar put zerolayer.music`.
+
+## Reloj (módulo `clock`)
+
+La hora en la barra del shell de Omarchy y, al pulsarla, un panel con el tiempo de [Open-Meteo](https://open-meteo.com) (sin cuenta ni clave) y el calendario del mes. Del tiempo enseña el de ahora, la sensación térmica, la máxima y la mínima, la humedad, el viento, el amanecer y el ocaso, y las próximas doce horas de dos en dos. En el calendario, hoy va relleno. Sigue el tema y el idioma de Omarchy (trae inglés y español).
+
+```bash
+zerolayer install clock                                 # lo pone en el sitio de omarchy.clock, con su formato
+omarchy-shell zerolayer.clock toggle                    # para un atajo de teclado
+omarchy bar set zerolayer.clock lat 38.72 --json        # la ubicación del tiempo (y lon, y city para el título)
+omarchy bar set zerolayer.clock weekStartDay monday     # primer día de la semana
+zerolayer uninstall clock                               # devuelve omarchy.clock tal como estaba
+```
+
+- **Ubicación:** al instalarlo se usa la de `~/.config/zerolayer/shell.json` (`ubicacion`), si la hay. Sin ubicación, el panel enseña solo el calendario y cómo ponerla.
+- **Red:** el tiempo se pide al abrir el panel, como mucho una vez cada diez minutos; no hay sondeo de fondo. `weather false` lo apaga del todo.
+- **Teclas:** ←/→ y ↑/↓ cambian de mes (también la rueda), Enter vuelve a hoy, `r` recarga el tiempo, Esc cierra.
+- **Ajustes:** `format` (el de la barra, por defecto `HH:mm`; con segundos se actualiza cada segundo) y `weekStartDay` (`monday`, `sunday`… o el del idioma si no se pone).
+
+**Solo el reloj, sin ZerØLayer.** Copia `modules/clock/` (sin `module.sh`) a `~/.config/omarchy/plugins/zerolayer.clock/`, actívalo con `omarchy plugin enable zerolayer.clock`, ponlo en la barra con `omarchy bar put zerolayer.clock --section center` y dale la ubicación con `omarchy bar set`.
 
 ## Arranque con tema (módulo `boot`)
 

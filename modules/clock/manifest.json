@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "zerolayer.clock",
+  "name": "ZerØLayer Clock",
+  "version": "1.0.0",
+  "author": "ZerØLayer",
+  "license": "MIT",
+  "description": "Clock in the ZERØ Dot style: the time in the bar and a panel with your city's weather from Open-Meteo (asked only when the panel opens, can be turned off) and the month calendar.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "ZerØ Clock",
+    "description": "Time in the bar; weather (Open-Meteo) and calendar on click.",
+    "category": "Time",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}

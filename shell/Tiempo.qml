@@ -1,6 +1,7 @@
 pragma Singleton
 // ZerØ shell · el tiempo de Open-Meteo (sin cuenta ni clave) para la ubicación de shell.json.
 // Pide el ahora, las próximas horas y hoy; refresca cada 30 minutos y al cambiar la ubicación.
+// La misma lógica está en modules/clock/Weather.qml (el plugin zerolayer.clock): si cambias una, cambia la otra.
 import QtQuick
 import Quickshell
 

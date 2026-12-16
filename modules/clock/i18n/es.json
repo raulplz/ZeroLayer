@@ -1,0 +1,23 @@
+{
+  "weather": "tiempo",
+  "calendar": "calendario",
+  "feels": "sensación %1°",
+  "asking": "pidiendo el tiempo…",
+  "offline": "sin conexión con Open-Meteo",
+  "badAnswer": "Open-Meteo ha respondido algo raro",
+  "noLocation": "sin ubicación: omarchy bar set zerolayer.clock lat 38.72 --json (y lon)",
+  "keys": "←→ mes · enter hoy · r recargar",
+  "keysNoWeather": "←→ mes · enter hoy",
+  "wmo.clear": "despejado",
+  "wmo.mostlyClear": "casi despejado",
+  "wmo.partlyCloudy": "parcialmente nublado",
+  "wmo.cloudy": "nublado",
+  "wmo.fog": "niebla",
+  "wmo.drizzle": "llovizna",
+  "wmo.rain": "lluvia",
+  "wmo.freezingRain": "lluvia helada",
+  "wmo.snow": "nieve",
+  "wmo.showers": "chubascos",
+  "wmo.snowShowers": "nevadas",
+  "wmo.storm": "tormenta"
+}

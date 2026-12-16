@@ -1,0 +1,23 @@
+{
+  "weather": "weather",
+  "calendar": "calendar",
+  "feels": "feels like %1°",
+  "asking": "asking for the weather…",
+  "offline": "no connection to Open-Meteo",
+  "badAnswer": "Open-Meteo sent something unexpected",
+  "noLocation": "no location: omarchy bar set zerolayer.clock lat 38.72 --json (and lon)",
+  "keys": "←→ month · enter today · r reload",
+  "keysNoWeather": "←→ month · enter today",
+  "wmo.clear": "clear",
+  "wmo.mostlyClear": "mostly clear",
+  "wmo.partlyCloudy": "partly cloudy",
+  "wmo.cloudy": "cloudy",
+  "wmo.fog": "fog",
+  "wmo.drizzle": "drizzle",
+  "wmo.rain": "rain",
+  "wmo.freezingRain": "freezing rain",
+  "wmo.snow": "snow",
+  "wmo.showers": "showers",
+  "wmo.snowShowers": "snow showers",
+  "wmo.storm": "thunderstorm"
+}
