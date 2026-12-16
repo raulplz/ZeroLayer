@@ -190,10 +190,11 @@ PanelWindow {
         x: bar.width - width - Theme.ch
         y: bar.cy
         spacing: Theme.ch
-        // Bandeja: solo si alguna app tiene icono (Steam, Discord…).
+        // Bandeja: solo si alguna app tiene icono (Steam, Discord…) y no se ha quitado
+        // con "bandeja": false en shell.json.
         Row {
             spacing: Theme.ch / 2
-            visible: SystemTray.items.values.length > 0
+            visible: Config.bandeja && SystemTray.items.values.length > 0
             Repeater {
                 model: SystemTray.items
                 delegate: Item {

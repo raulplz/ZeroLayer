@@ -232,6 +232,7 @@ Todo se ajusta en `~/.config/zerolayer/shell.json` (opcional, se relee en calien
 ```
 
 - **`barra`**: `minima` (puntos de escritorio, la hora en el centro, red, volumen y batería), `numeros` (números, fecha y porcentajes), `izquierda` (la hora junto a los escritorios) o `ultra` (escritorios y hora; la batería solo si baja del 30 %). Ninguna lleva título de ventana ni botones: eso se hace con el teclado.
+- **`bandeja`**: `false` oculta los iconos de la bandeja (Spotify, Steam, Discord…). Por defecto se ven.
 - **`fuente`**: la del shell, si no quieres la del tema. Departure Mono (22 px) y Monocraft (18 px, líneas de 22) tienen sus medidas a píxel exacto.
 - **Lo que suena** (cualquier reproductor MPRIS: Spotify, cliamp, mpv, el navegador). Clic abre el panel, clic derecho pausa y la rueda cambia de pista. El panel trae portada pixelada, controles, progreso (clic para saltar) y dos pestañas: **letra** sincronizada de [LRCLIB](https://lrclib.net) y **ecualizador** de 10 bandas sobre EasyEffects (`shell/eq.py`), con presets propios (cine, voz, pop, rock, electrónica, hip hop, acústica, clásica, jazz, graves, noche) y los que tengas en EasyEffects. Teclas: espacio, ←/→ ±5 s, N/P, L, E y Esc. El botón «radio C418» reproduce en cliamp, en aleatorio y sin fin, tu lista local `Minecraft (C418)`; ZerØLayer no trae ni descarga música.
 - **Clic en la hora**: el tiempo de `ubicacion` ([Open-Meteo](https://open-meteo.com), sin cuenta), las próximas horas y el calendario del mes (rueda o ←/→ para cambiar de mes).

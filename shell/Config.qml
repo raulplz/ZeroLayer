@@ -18,6 +18,8 @@ Singleton {
     property bool osd: true
     // Estilo de la barra: minima | numeros | izquierda | ultra (Bar.qml).
     property string barra: "minima"
+    // Iconos de la bandeja (Spotify, Steam, Discord…) a la derecha de la barra.
+    property bool bandeja: true
     // Tiempo del panel del reloj (Open-Meteo): { "ciudad": "Lisboa", "lat": 38.72, "lon": -9.14 }.
     property var ubicacion: null
     property string notesDir: home + "/Notas"
@@ -44,6 +46,7 @@ Singleton {
             if (typeof w.espectro === "boolean") root.espectro = w.espectro;
             if (typeof j.notificaciones === "boolean") root.notificaciones = j.notificaciones;
             if (typeof j.osd === "boolean") root.osd = j.osd;
+            if (typeof j.bandeja === "boolean") root.bandeja = j.bandeja;
             if (typeof j.barra === "string") root.barra = j.barra.slice(0, 16);
             const u = j.ubicacion;
             root.ubicacion = u && isFinite(u.lat) && isFinite(u.lon) && Math.abs(u.lat) <= 90 && Math.abs(u.lon) <= 180
