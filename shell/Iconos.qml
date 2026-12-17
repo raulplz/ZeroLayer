@@ -17,6 +17,20 @@ Singleton {
     readonly property string candado: g(0xf033e)
     readonly property string buscar: g(0xf0450)
     readonly property string ventana: g(0xf05b2)
+    readonly property string bt: g(0xf00af)
+    readonly property string btConectado: g(0xf00b1)
+    readonly property string btApagado: g(0xf00b2)
+    // Dispositivo Bluetooth por su icono freedesktop (el que da BlueZ).
+    function dispositivo(icono) {
+        const i = String(icono || "");
+        if (/headset|headphone|audio-card|speaker/.test(i)) return g(0xf02cb);
+        if (/keyboard/.test(i)) return g(0xf030c);
+        if (/mouse|tablet/.test(i)) return g(0xf037d);
+        if (/phone/.test(i)) return g(0xf03f2);
+        if (/gaming|joystick/.test(i)) return g(0xf0297);
+        if (/computer/.test(i)) return g(0xf0322);
+        return bt;
+    }
 
     // Clase de ventana (en minúsculas, también por prefijo) → glifo.
     readonly property var apps: [

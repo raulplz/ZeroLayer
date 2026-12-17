@@ -15,6 +15,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Services.SystemTray
+import Quickshell.Bluetooth
 import Quickshell.Widgets
 
 PanelWindow {
@@ -118,7 +119,7 @@ PanelWindow {
             acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             cursorShape: Qt.PointingHandCursor
             onClicked: m => {
-                if (m.button === Qt.LeftButton) { panelReloj.visible = false; panelRed.visible = false; panelMusica.alternar() }
+                if (m.button === Qt.LeftButton) { panelReloj.visible = false; panelRed.visible = false; panelBt.visible = false; panelMusica.alternar() }
                 else Musica.alternar()
             }
             onWheel: w => w.angleDelta.y > 0 ? Musica.anterior() : Musica.siguiente()
@@ -132,6 +133,7 @@ PanelWindow {
     PanelReloj { id: panelReloj; barra: bar; centro: reloj.x + reloj.width / 2 }
     PanelMusica { id: panelMusica; barra: bar; centro: musica.x + musica.width / 2 }
     PanelRed { id: panelRed; barra: bar; centro: est.x + icoRed.x + icoRed.width / 2 }
+    PanelBt { id: panelBt; barra: bar; centro: est.x + icoBt.x + icoBt.width / 2 }
     Connections {
         target: Paneles
         function onPedir(cual) {
@@ -139,6 +141,7 @@ PanelWindow {
             panelReloj.visible = cual === "reloj" && !panelReloj.visible;
             panelMusica.visible = cual === "musica" && !panelMusica.visible;
             panelRed.visible = cual === "red" && !panelRed.visible;
+            panelBt.visible = cual === "bluetooth" && !panelBt.visible;
         }
     }
     Row {
@@ -152,10 +155,10 @@ PanelWindow {
         T { visible: reloj.conFecha; text: Theme.fecha(bar.ahora, "ddd dd MMM"); color: Theme.tenue }
         T { text: Qt.formatDateTime(bar.ahora, "HH:mm"); color: Theme.texto }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: { panelMusica.visible = false; panelRed.visible = false; panelReloj.alternar() } }
+        TapHandler { onTapped: { panelMusica.visible = false; panelRed.visible = false; panelBt.visible = false; panelReloj.alternar() } }
     }
 
-    // ── estado: red, volumen, batería ──
+    // ── estado: bluetooth, red, volumen, batería ──
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
     readonly property var audio: Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio ? Pipewire.defaultAudioSink.audio : null
     readonly property var bat: UPower.displayDevice
@@ -224,12 +227,23 @@ PanelWindow {
                 }
             }
         }
+        // Bluetooth: solo si hay adaptador. Con algo conectado, el icono de conectado en claro.
+        Ico {
+            id: icoBt
+            readonly property var ad: Bluetooth.defaultAdapter
+            readonly property int conectados: ad ? ad.devices.values.filter(d => d.connected).length : 0
+            visible: !!ad
+            text: !ad || !ad.enabled ? Iconos.btApagado : conectados > 0 ? Iconos.btConectado : Iconos.bt
+            color: conectados > 0 ? Theme.texto : Theme.tenue
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: { panelReloj.visible = false; panelMusica.visible = false; panelRed.visible = false; panelBt.alternar() } }
+        }
         Ico {
             id: icoRed
             text: bar.redIcono
             color: bar.sinRed ? Theme.aviso : Theme.tenue
             HoverHandler { cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: { panelReloj.visible = false; panelMusica.visible = false; panelRed.alternar() } }
+            TapHandler { onTapped: { panelReloj.visible = false; panelMusica.visible = false; panelBt.visible = false; panelRed.alternar() } }
         }
         Row {
             spacing: Theme.ch / 2
