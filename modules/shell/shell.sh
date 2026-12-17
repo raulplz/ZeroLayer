@@ -23,6 +23,8 @@ UNIT_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/$UNIT"
 ANTES="$ZL_STATE/data/shell.antes"
 OMARCHY_SHELL_JSON="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json"
 BAR_OFF="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/bar-off"
+# El ZerØ shell trae su salvapantallas (Salvapantallas.qml): el de Omarchy se apaga con su interruptor.
+SS_OFF="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/screensaver-off"
 # Ayudantes que Serpantinum lanza por su cuenta: no cuentan como apps abiertas.
 AYUDANTES=" quickshell qs .quickshell-wra cava sh bash dash python3 python sleep timeout stdbuf inotifywait socat grep awk sed cat jq nmcli playerctl pactl wpctl pw-dump pw-cli brightnessctl hyprctl curl wget ffmpeg ffprobe wl-paste wl-copy cliphist "
 
@@ -45,6 +47,10 @@ barra_omarchy() {  # on: visible, off: oculta
   command -v omarchy >/dev/null || return 0
   if [[ $1 == off ]]; then zl_run omarchy toggle bar-off on >/dev/null; else zl_run omarchy toggle bar-off off >/dev/null; fi
   zl_run omarchy-shell -q omarchy.bar syncHidden >/dev/null 2>&1 || true
+}
+salvapantallas_omarchy() {  # on: el de Omarchy salta solo, off: no
+  command -v omarchy >/dev/null || return 0
+  if [[ $1 == off ]]; then zl_run omarchy toggle screensaver-off on >/dev/null; else zl_run omarchy toggle screensaver-off off >/dev/null; fi
 }
 
 # Procesos de un servicio que no son el principal ni ayudantes suyos: «pid nombre» por línea.
@@ -100,16 +106,17 @@ instalar_unidad() {
 
 guardar_antes() {
   [[ -f $ANTES ]] && return 0   # ya estaba en «on»: se conserva el estado original
-  local serp_hab=no serp_act=no notif=no osd=no barra=visible
+  local serp_hab=no serp_act=no notif=no osd=no barra=visible salva=sí
   existe "$SERP" && habilitada "$SERP" && serp_hab=sí
   activa "$SERP" && serp_act=sí
   plugin_activo omarchy.notifications && notif=sí
   plugin_activo omarchy.osd && osd=sí
   [[ -e $BAR_OFF ]] && barra=oculta
+  [[ -e $SS_OFF ]] && salva=no
   [[ $ZL_DRY_RUN == 1 ]] && return 0
   mkdir -p "$(dirname "$ANTES")"
-  printf 'serpantinum_habilitado=%s\nserpantinum_activo=%s\nnotificaciones=%s\nosd=%s\nbarra=%s\nfecha=%s\n' \
-    "$serp_hab" "$serp_act" "$notif" "$osd" "$barra" "$(date '+%F %T')" >"$ANTES"
+  printf 'serpantinum_habilitado=%s\nserpantinum_activo=%s\nnotificaciones=%s\nosd=%s\nbarra=%s\nsalvapantallas=%s\nfecha=%s\n' \
+    "$serp_hab" "$serp_act" "$notif" "$osd" "$barra" "$salva" "$(date '+%F %T')" >"$ANTES"
 }
 antes() { sed -n "s/^$1=//p" "$ANTES" 2>/dev/null; }
 
@@ -146,6 +153,7 @@ cmd_on() {
   plugin_poner omarchy.notifications off
   plugin_poner omarchy.osd off
   barra_omarchy off
+  salvapantallas_omarchy off
 
   zl_run systemctl --user enable --now "$UNIT" >/dev/null 2>&1 || true
   [[ $ZL_DRY_RUN == 1 ]] && return 0
@@ -168,11 +176,12 @@ cmd_off() {
   zl_info "Quitando el ZerØ shell"
   if existe "$UNIT"; then zl_run systemctl --user disable --now "$UNIT" >/dev/null 2>&1 || true; fi
 
-  local notif osd barra serp_hab serp_act
-  notif=$(antes notificaciones) osd=$(antes osd) barra=$(antes barra)
+  local notif osd barra salva serp_hab serp_act
+  notif=$(antes notificaciones) osd=$(antes osd) barra=$(antes barra) salva=$(antes salvapantallas)
   serp_hab=$(antes serpantinum_habilitado) serp_act=$(antes serpantinum_activo)
   # Sin estado guardado se vuelve a la barra de Omarchy, que siempre está disponible.
   [[ -f $ANTES ]] || { notif=sí osd=sí barra=visible serp_hab=no serp_act=no; }
+  [[ -n $salva ]] || salva=sí   # estados guardados antes de esta versión
 
   if [[ $serp_hab == sí || $serp_act == sí ]] && existe "$SERP"; then
     if [[ $serp_hab == sí ]]; then zl_run systemctl --user enable "$SERP" >/dev/null 2>&1 || true; fi
@@ -184,6 +193,7 @@ cmd_off() {
   if [[ $notif == sí ]]; then plugin_poner omarchy.notifications on; else plugin_poner omarchy.notifications off; fi
   if [[ $osd == sí ]]; then plugin_poner omarchy.osd on; else plugin_poner omarchy.osd off; fi
   if [[ $barra == oculta ]]; then barra_omarchy off; else barra_omarchy on; fi
+  if [[ $salva == no ]]; then salvapantallas_omarchy off; else salvapantallas_omarchy on; fi
   [[ $ZL_DRY_RUN == 1 ]] || rm -f "$ANTES"
   zl_ok "Vuelto a lo de antes"
 }
@@ -205,6 +215,7 @@ cmd_status() {
   fila "zerø shell" "$(estado_unidad "$UNIT")"
   existe "$SERP" && fila serpantinum "$(estado_unidad "$SERP")"
   fila "barra omarchy" "$([[ -e $BAR_OFF ]] && echo oculta || echo visible)"
+  fila "salvapantallas" "$([[ -e $SS_OFF ]] && echo "el de omarchy, apagado" || echo "el de omarchy, activo")"
   local svc lista
   for svc in "$SERP" "$UNIT"; do
     lista=$(ajenos "$svc" | awk '{print $2"("$1")"}' | tr '\n' ' ')
