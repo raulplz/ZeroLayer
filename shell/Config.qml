@@ -16,6 +16,8 @@ Singleton {
     property bool espectro: true
     property bool notificaciones: true
     property bool osd: true
+    // Segundos sin actividad hasta el salvapantallas del Ø (0 lo apaga).
+    property int salvapantallas: 600
     // Estilo de la barra: minima | numeros | izquierda | ultra (Bar.qml).
     property string barra: "minima"
     // Iconos de la bandeja (Spotify, Steam, Discord…) a la derecha de la barra.
@@ -51,6 +53,7 @@ Singleton {
             if (typeof w.espectro === "boolean") root.espectro = w.espectro;
             if (typeof j.notificaciones === "boolean") root.notificaciones = j.notificaciones;
             if (typeof j.osd === "boolean") root.osd = j.osd;
+            if (typeof j.salvapantallas === "number" && isFinite(j.salvapantallas)) root.salvapantallas = Math.max(0, Math.min(86400, Math.round(j.salvapantallas)));
             if (typeof j.bandeja === "boolean") root.bandeja = j.bandeja;
             if (typeof j.barra === "string") root.barra = j.barra.slice(0, 16);
             root.githubShell = root.usuarioGithub(j.github);

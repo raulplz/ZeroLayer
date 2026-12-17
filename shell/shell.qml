@@ -22,4 +22,6 @@ ShellRoot {
     // En prueba (junto a otro shell) no se registra como servidor de notificaciones.
     LazyLoader { active: Config.notificaciones && !Theme.prueba; Notifs {} }
     LazyLoader { active: Config.osd; Osd {} }
+    // En prueba no salta solo (el otro shell tiene su salvapantallas); por IPC sí.
+    Salvapantallas {}
 }
