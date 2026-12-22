@@ -5,7 +5,7 @@ import Quickshell.Io
 
 // ZerØLayer (ZeroLayer) · AGENTS://ZERØ, lanzador de ZeroAgents.
 // Abre «zeroagents-gui» si existe; si no, «zeroagents» en la terminal.
-// Muestra cuántas sesiones de Claude Code hay en marcha (procesos «claude»).
+// Muestra cuántas sesiones de Codex hay en marcha (procesos «codex»).
 // Parte de ZerØLayer, módulo serpantinum (AGPL-3.0, como Serpantinum).
 Item {
     id: root
@@ -24,7 +24,7 @@ Item {
     readonly property string probe: decodeURIComponent(Qt.resolvedUrl("zl_probe.py").toString().replace(/^file:\/\//, ""))
     property bool gui: false
     property bool cli: false
-    property int claude: 0
+    property int codex: 0
     property bool loaded: false
 
     Process {
@@ -36,7 +36,7 @@ Item {
                     let j = JSON.parse(this.text);
                     root.gui = j.gui;
                     root.cli = j.cli;
-                    root.claude = j.claude;
+                    root.codex = j.codex;
                     root.loaded = true;
                 } catch (e) {}
             }
@@ -70,18 +70,18 @@ Item {
                 text: "󰚩"
                 font.family: zl.mono
                 font.pixelSize: 18
-                color: root.claude > 0 ? zl.acento : Qt.alpha(zl.acento, 0.45)
+                color: root.codex > 0 ? zl.acento : Qt.alpha(zl.acento, 0.45)
             }
             Text {
-                text: String(root.claude)
+                text: String(root.codex)
                 font.family: zl.mono
                 font.pixelSize: 18
                 font.bold: true
-                color: root.claude > 0 ? zl.texto : zl.tenue
+                color: root.codex > 0 ? zl.texto : zl.tenue
             }
             Text {
                 Layout.fillWidth: true
-                text: root.claude === 1 ? "SESIÓN CLAUDE ACTIVA" : "SESIONES CLAUDE ACTIVAS"
+                text: root.codex === 1 ? "SESIÓN CODEX RECIENTE" : "SESIONES CODEX RECIENTES"
                 elide: Text.ElideRight
                 font.family: zl.mono
                 font.pixelSize: 8

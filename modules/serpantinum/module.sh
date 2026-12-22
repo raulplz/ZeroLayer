@@ -49,7 +49,7 @@ try: print(json.load(open(sys.argv[1])).get(sys.argv[2], ""))
 except Exception: pass' "$ZL_SERP_CONFIG" "$1" 2>/dev/null
 }
 
-# Asistente: usuario de GitHub y chats de IA que destacar (Claude Code, Codex).
+# Asistente: usuario de GitHub y chats de IA que destacar (Codex).
 module_configure() {
   if [[ $ZL_DRY_RUN == 1 ]]; then
     zl_dim "  (prueba) preguntaría usuario de GitHub y chats destacados"
@@ -78,8 +78,8 @@ module_configure() {
       [[ -n $idx ]] && preselected+=("${labels[$idx]}")
     done < <(python3 -I "$MODULE_DIR/chats.py" chosen "$cands" "$ZL_SERP_CONFIG")
     local picked
-    picked=$(IFS=,; gum choose --no-limit --limit 6 --height 16 \
-      --header "Chats que destacar en el escritorio (máx. 6; espacio para marcar, Enter para seguir)" \
+    picked=$(IFS=,; gum choose --limit 7 --height 16 \
+      --header "Chats que destacar en el escritorio (máx. 7, espacio para marcar, Enter para seguir)" \
       --selected "${preselected[*]}" "${labels[@]}") || { rm -f "$cands"; return 1; }
     while read -r line; do
       [[ -n $line ]] && chosen+=("$(sed 's/^ *\([0-9]*\) .*/\1/' <<<"$line")")

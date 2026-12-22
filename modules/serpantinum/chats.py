@@ -1,7 +1,7 @@
 """Chats de IA para el widget «Chats IA» de ZerØLayer.
 
 Uso:
-  python3 -I chats.py list                      candidatos en JSON (Claude Code y Codex)
+  python3 -I chats.py list                      candidatos en JSON (Codex)
   python3 -I chats.py labels <candidatos.json>  una línea por candidato, para elegir
   python3 -I chats.py chosen <candidatos.json> <config.json>  líneas ya destacadas
   python3 -I chats.py save <config.json> <candidatos.json> <github> [índice...]
@@ -19,8 +19,8 @@ from pathlib import Path
 
 HOME = Path.home()
 MAX_PER_AGENT = 25
-MAX_CHOSEN = 6
-ICONS = {"claude": "󰚩", "codex": "󰘦"}
+MAX_CHOSEN = 7
+ICONS = {"codex": "󰘦"}
 
 
 def short(path):
@@ -28,55 +28,6 @@ def short(path):
         return ""
     p = str(path)
     return "~" + p[len(str(HOME)):] if p.startswith(str(HOME)) else p
-
-
-def claude_sessions():
-    """Sesiones de Claude Code con título (/rename o automático)."""
-    base = Path(os.environ.get("CLAUDE_CONFIG_DIR", HOME / ".claude")) / "projects"
-    out = []
-    for f in base.glob("*/*.jsonl"):
-        title = ai_title = cwd = None
-        try:
-            with f.open(encoding="utf-8", errors="replace") as fh:
-                for line in fh:
-                    head = line[:40]
-                    if '"custom-title"' in head or '"ai-title"' in head:
-                        try:
-                            d = json.loads(line)
-                        except ValueError:
-                            continue
-                        if d.get("type") == "custom-title":
-                            title = d.get("customTitle") or title
-                        else:
-                            ai_title = d.get("aiTitle") or ai_title
-                    elif cwd is None and '"cwd":"' in line:
-                        m = re.search(r'"cwd":"((?:[^"\\]|\\.)*)"', line)
-                        if m:
-                            cwd = json.loads('"' + m.group(1) + '"')
-        except OSError:
-            continue
-        label = title or ai_title
-        if not label or not cwd or cwd.startswith(("/tmp/", "/var/tmp/")):
-            continue
-        out.append({
-            "agent": "claude",
-            "id": f.stem,
-            "label": label,
-            "named": bool(title),
-            "cwd": cwd,
-            "updated": f.stat().st_mtime,
-        })
-    # Al continuar o compactar, Claude crea otra sesión con el mismo título:
-    # de cada (título, carpeta) se queda la más reciente.
-    out.sort(key=lambda c: c["updated"], reverse=True)
-    seen, unique = set(), []
-    for c in out:
-        key = (c["label"], c["cwd"])
-        if key not in seen:
-            seen.add(key)
-            unique.append(c)
-    unique.sort(key=lambda c: (c["named"], c["updated"]), reverse=True)
-    return unique[:MAX_PER_AGENT]
 
 
 def codex_sessions():
@@ -121,7 +72,7 @@ def codex_sessions():
 
 
 def cmd_list():
-    print(json.dumps(claude_sessions() + codex_sessions(), ensure_ascii=False))
+    print(json.dumps(codex_sessions(), ensure_ascii=False))
 
 
 def cmd_labels(path):

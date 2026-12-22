@@ -6,7 +6,7 @@ import "../../../reusables"
 import "../../../"
 import "../zerolayer"
 
-// ZerØLayer (ZeroLayer) · chats destacados de asistentes de IA (Claude Code, Codex u otros).
+// ZerØLayer (ZeroLayer) · chats destacados de asistentes de IA (Codex).
 // Se eligen con «zerolayer configure serpantinum»; se guardan en
 // ~/.config/zerolayer/serpantinum.json → "chats": [{ agent, id, label, cwd, icon, command? }].
 // «command» (opcional) permite otra IA: se ejecuta con bash y recibe el id como $1.
@@ -29,8 +29,8 @@ Item {
 
     // Cómo reanudar cada agente: el id llega como $1 y la carpeta como $2.
     readonly property var resumeCommands: ({
-        "claude": 'cd "$2" 2>/dev/null; exec claude --resume "$1"',
-        "codex": 'cd "$2" 2>/dev/null; exec codex resume "$1"'
+        "claude": 'cd "$2" 2>/dev/null && exec codex',
+        "codex": 'cd "$2" 2>/dev/null && exec codex resume "$1"'
     })
 
     property var chats: []
@@ -52,7 +52,7 @@ Item {
         try {
             let c = JSON.parse(raw || "{}");
             let list = Array.isArray(c.chats) ? c.chats : [];
-            root.chats = list.filter(x => x && x.id).slice(0, 6).map(x => ({
+            root.chats = list.filter(x => x && x.id).slice(0, 7).map(x => ({
                 agent: String(x.agent || "claude").toLowerCase(),
                 id: String(x.id),
                 label: String(x.label || x.id),
@@ -64,10 +64,10 @@ Item {
     }
 
     function openChat(chat) {
-        let script = chat.command !== "" ? 'cd "$2" 2>/dev/null; ' + chat.command : root.resumeCommands[chat.agent];
+        let script = chat.agent !== "claude" && chat.command !== "" ? 'cd "$2" 2>/dev/null; ' + chat.command : root.resumeCommands[chat.agent];
         if (!script) return;
         Quickshell.execDetached([
-            "xdg-terminal-exec", "--title=" + chat.agent.toUpperCase() + " · " + chat.label,
+            "xdg-terminal-exec", "--title=" + (chat.agent === "claude" ? "CODEX" : chat.agent.toUpperCase()) + " · " + chat.label,
             "bash", "-lc", script, "_", chat.id, chat.cwd
         ]);
     }
@@ -87,8 +87,8 @@ Item {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 12
-            spacing: 6
+            anchors.margins: root.chats.length > 4 ? 6 : 12
+            spacing: root.chats.length > 4 ? 2 : 6
 
             Text {
                 text: "> IA://CHATS"
@@ -126,7 +126,7 @@ Item {
                     id: entry
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    Layout.minimumHeight: 26
+                    Layout.minimumHeight: root.chats.length > 4 ? 14 : 26
                     radius: 3
                     color: hover.containsMouse ? Qt.alpha(root.ice, 0.18) : "transparent"
                     border.width: hover.containsMouse ? 1 : 0
@@ -169,7 +169,7 @@ Item {
                             Text {
                                 id: tag
                                 anchors.centerIn: parent
-                                text: modelData.agent.toUpperCase()
+                                text: modelData.agent === "claude" ? "CODEX · NUEVO" : modelData.agent.toUpperCase()
                                 font.family: root.mono
                                 font.pixelSize: 8
                                 font.letterSpacing: 1

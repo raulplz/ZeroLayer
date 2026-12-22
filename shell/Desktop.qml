@@ -337,6 +337,9 @@ PanelWindow {
                         id: chat
                         required property var modelData
                         required property int index
+                        // Los destacados antiguos de Claude abren un Codex nuevo en su carpeta.
+                        readonly property bool antiguo: modelData.agent === "claude"
+                        readonly property string agente: antiguo ? "codex" : modelData.agent
                         width: parent.width; height: Theme.linea
                         Rectangle { anchors.fill: parent; color: zc.containsMouse ? Theme.superficie : "transparent" }
                         T {
@@ -344,15 +347,15 @@ PanelWindow {
                             text: "[" + String(chat.index + 1).padStart(2, "0") + "] " + chat.modelData.label.toLowerCase()
                             color: zc.containsMouse ? Theme.tinta : Theme.texto
                         }
-                        T { id: ag; x: parent.width - implicitWidth; text: chat.modelData.agent; color: Theme.tenue }
+                        T { id: ag; x: parent.width - implicitWidth; text: chat.agente; color: Theme.tenue }
                         MouseArea {
                             id: zc; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 const c = chat.modelData;
-                                const guion = c.command !== "" ? 'cd "$2" 2>/dev/null; ' + c.command
-                                    : c.agent === "codex" ? 'cd "$2" 2>/dev/null && exec codex resume "$1"'
-                                    : c.agent === "claude" ? 'cd "$2" 2>/dev/null && exec claude --resume "$1"' : "";
-                                if (guion) Sys.app(["xdg-terminal-exec", "--title=" + c.agent.toUpperCase() + " · " + c.label, "bash", "-lc", guion, "_", c.id, c.cwd]);
+                                const guion = chat.antiguo ? 'cd "$2" 2>/dev/null && exec codex'
+                                    : c.command !== "" ? 'cd "$2" 2>/dev/null; ' + c.command
+                                    : c.agent === "codex" ? 'cd "$2" 2>/dev/null && exec codex resume "$1"' : "";
+                                if (guion) Sys.app(["xdg-terminal-exec", "--title=" + chat.agente.toUpperCase() + " · " + c.label, "bash", "-lc", guion, "_", c.id, c.cwd]);
                             }
                         }
                     }

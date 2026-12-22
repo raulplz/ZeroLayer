@@ -6,7 +6,7 @@ Uso: python3 -I zl_probe.py games | repos <carpeta>... | docker [contexto] | age
   GPU y batería de mandos (/sys/class/power_supply con scope=Device).
 - repos: repos git con cambios o commits sin subir (git status, sin bloqueos).
 - docker: «docker [--context X] ps -a»; nunca arranca ni para nada.
-- agents: si existen zeroagents-gui/zeroagents y cuántos «claude» hay en marcha.
+- agents: si existen zeroagents-gui/zeroagents y cuántos «codex» hay en marcha.
 
 Parte de ZerØLayer, módulo serpantinum (AGPL-3.0, como Serpantinum).
 """
@@ -231,13 +231,21 @@ def cmd_docker(context):
 # ---------- agentes ----------
 def cmd_agents():
     count = 0
-    for comm in glob.glob("/proc/[0-9]*/comm"):
+    cli = shutil.which("zeroagents")
+    if cli:
         try:
-            if Path(comm).read_text().strip() == "claude":
-                count += 1
-        except OSError:
+            data = subprocess.check_output([cli, "list", "--json"], timeout=4, stderr=subprocess.DEVNULL)
+            count = sum(a.get("platform") == "codex" for a in json.loads(data)["agents"])
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
             pass
-    out({"gui": bool(shutil.which("zeroagents-gui")), "cli": bool(shutil.which("zeroagents")), "claude": count})
+    else:
+        for comm in glob.glob("/proc/[0-9]*/comm"):
+            try:
+                if Path(comm).read_text().strip() == "codex":
+                    count += 1
+            except OSError:
+                continue
+    out({"gui": bool(shutil.which("zeroagents-gui")), "cli": bool(shutil.which("zeroagents")), "codex": count})
 
 
 def main(argv):

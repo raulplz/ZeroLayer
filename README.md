@@ -42,7 +42,7 @@ git clone https://github.com/raulplz/ZeroLayer.git ~/.local/share/zerolayer
 | `wifi` | no | Wifi ZERØ Dot en la barra de Omarchy: plugin `zerolayer.wifi`, propio (MIT), con las redes y su señal en puntos, la clave en la misma fila, desconectar, olvidar y wifi on/off. Ocupa el sitio de `omarchy.network` en la barra y lo devuelve al desinstalar. Usa NetworkManager. |
 | `music` | no | Música ZERØ Dot en la barra de Omarchy: plugin `zerolayer.music`, propio (MIT), con lo que suena (MPRIS), la portada pixelada, la letra sincronizada de LRCLIB y un ecualizador de 10 bandas en puntos sobre EasyEffects. |
 | `clock` | no | Reloj ZERØ Dot en la barra de Omarchy: plugin `zerolayer.clock`, propio (MIT). Al pulsar la hora, el tiempo de Open-Meteo (ahora y las próximas horas) y el calendario del mes. Ocupa el sitio de `omarchy.clock` con su mismo formato y lo devuelve al desinstalar. |
-| `serpantinum` | no | Escritorio para [Serpantinum](https://github.com/ilyamiro/serpantinum): notas `.md`, chats destacados de Claude Code o Codex, tu GitHub, espectro de audio «hacker» y widgets solo en escritorios vacíos. Requiere Serpantinum instalado. |
+| `serpantinum` | no | Escritorio para [Serpantinum](https://github.com/ilyamiro/serpantinum): notas `.md`, chats destacados de Codex, tu GitHub, espectro de audio «hacker» y widgets solo en escritorios vacíos. Requiere Serpantinum instalado. |
 | `shell` | no | Shell ZerØ (experimental): barra, widgets de escritorio, notificaciones y OSD propios en Quickshell, a píxel exacto. Instalarlo no lo activa; se cambia con `zerolayer shell on` y se vuelve con `zerolayer shell off` (ver «Shell ZerØ»). |
 
 ## Temas ZERØ Dot
@@ -119,7 +119,7 @@ El módulo `serpantinum` coloca una disposición Frost en el monitor activo, seg
 Los tres primeros son los de siempre:
 
 - **Notas** (`NOTAS://LOCAL`): cada nota es un archivo `.md` suelto. «+» crea una, se escribe dentro del widget y se guarda sola; Esc vuelve a la lista; el lápiz la abre en tu editor de Omarchy; la papelera (dos clics) la mueve a `.papelera` en vez de borrarla. También lista `.txt`.
-- **Chats IA** (`IA://CHATS`): hasta seis conversaciones destacadas de **Claude Code** o **Codex**. Un clic abre tu terminal en la carpeta de ese chat y lo reanuda (`claude --resume <id>` o `codex resume <id>`).
+- **Chats IA** (`IA://CHATS`): hasta siete conversaciones destacadas de **Codex**. Un clic abre tu terminal en la carpeta de ese chat y lo reanuda (`codex resume <id>`).
 - **Espectro hacker**: barras cuadradas en bloques LED que crecen desde una línea central.
 
 Además hay siete widgets nuevos para estudio, programación y juegos. Son solo de lectura salvo que se diga lo contrario:
@@ -131,7 +131,7 @@ Además hay siete widgets nuevos para estudio, programación y juegos. Son solo 
 | **Pomodoro** | Bloques de foco y descanso, con aviso por `notify-send`. |
 | **Repos git** | Repos con cambios o commits sin subir. Clic abre `lazygit`. |
 | **Docker** | Contenedores (`docker ps -a`), solo lectura. Usa el contexto `dockerContext`. |
-| **ZeroAgents** | Abre el monitor de agentes (`zeroagents-gui` o `zeroagents`) y muestra las sesiones de Claude activas. |
+| **ZeroAgents** | Abre el monitor de agentes (`zeroagents-gui` o `zeroagents`) y muestra las sesiones recientes de Codex. |
 | **Juegos** | Últimos juegos de Steam o Heroic, uso de GPU y batería del mando. |
 
 Los widgets que ya había siguen igual: GitHub (compacto), Notas, Chats IA, Tiempo, Reloj, Música, Sistema (anillos de CPU, RAM, temperatura y disco) y Espectro.
@@ -182,7 +182,7 @@ Al instalar se abre un asistente; puedes repetirlo cuando quieras:
 zerolayer configure serpantinum
 ```
 
-Pregunta tu usuario de GitHub (propone el de `gh` si tienes sesión iniciada) y te enseña tus chats recientes de Claude Code y Codex para marcar los que quieres destacar. Solo lee metadatos de las sesiones (título, carpeta, fecha e id), nunca su contenido. En Claude Code salen primero las sesiones con nombre (`/rename`); en Codex, los hilos con nombre.
+Pregunta tu usuario de GitHub (propone el de `gh` si tienes sesión iniciada) y te enseña tus chats recientes de Codex para marcar los que quieres destacar. Solo lee metadatos de las sesiones (título, carpeta, fecha e id), nunca su contenido. Se muestran los hilos con nombre. Las selecciones antiguas de Claude abren Codex en la misma carpeta sin transferir conversaciones.
 
 Todo queda en `~/.config/zerolayer/serpantinum.json`, que el escritorio relee en caliente. Puedes cambiar a mano el nombre (`label`) y el icono (`icon`, un glifo Nerd Font) de cada chat: si vuelves a pasar el asistente, los chats que sigan marcados conservan lo que hayas puesto.
 
@@ -191,7 +191,7 @@ Todo queda en `~/.config/zerolayer/serpantinum.json`, que el escritorio relee en
   "notesDir": "~/Notas",
   "githubUser": "tu-usuario",
   "chats": [
-    { "agent": "claude", "id": "<id de sesión>", "label": "Mi proyecto", "cwd": "~/proyectos/web", "icon": "󰚩" },
+    { "agent": "codex", "id": "<id de sesión>", "label": "Mi proyecto", "cwd": "~/proyectos/web", "icon": "󰚩" },
     { "agent": "codex", "id": "<id de hilo>", "label": "Refactor", "cwd": "~/api" }
   ]
 }

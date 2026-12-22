@@ -26,7 +26,7 @@ from pathlib import Path
 CATALOG = {
     "github": ("GitHub", "contribuciones de tu usuario", [("github", "default", 0, 0, 300, 180)], 180, "left"),
     "notas": ("Notas", "notas .md que escribes en el propio widget", [("notes", "frost", 0, 0, 300, 250)], 250, "left"),
-    "chats": ("Chats IA", "chats destacados de Claude Code o Codex", [("aichats", "default", 0, 0, 315, 190)], 190, "right"),
+    "chats": ("Chats IA", "chats destacados de Codex", [("aichats", "default", 0, 0, 315, 190)], 190, "right"),
     "tiempo": ("Tiempo", "tiempo actual (Open-Meteo, sin clave)", [("weather", "compact", 0, 0, 300, 140)], 140, "left"),
     "reloj": ("Reloj", "hora y fecha", [("time", "digital", 0, 0, 300, 120)], 120, "left"),
     "musica": ("Música", "reproductor (cualquier app MPRIS)", [("music", "full", 0, 0, 315, 130)], 130, "right"),
@@ -39,7 +39,7 @@ CATALOG = {
     "pomodoro": ("Pomodoro", "bloques de foco y descanso con aviso", [("zlpomodoro", "default", 0, 0, 315, 170)], 170, "right"),
     "repos": ("Repos git", "repos con cambios o commits sin subir", [("zlrepos", "default", 0, 0, 300, 230)], 230, "left"),
     "docker": ("Docker", "contenedores (solo lectura)", [("zldocker", "default", 0, 0, 300, 170)], 170, "left"),
-    "zeroagents": ("ZeroAgents", "abre el monitor de agentes; sesiones Claude activas", [("zeroagents", "default", 0, 0, 315, 80)], 80, "right"),
+    "zeroagents": ("ZeroAgents", "abre el monitor de agentes; sesiones recientes de Codex", [("zeroagents", "default", 0, 0, 315, 80)], 80, "right"),
     "juegos": ("Juegos", "últimos juegos de Steam/Heroic, GPU y mando", [("zlgames", "default", 0, 0, 300, 320)], 320, "left"),
 }
 
