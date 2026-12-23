@@ -30,7 +30,19 @@ Panel {
         if (PowerProfiles.hasPerformanceProfile) m.push({ id: "performance", valor: PowerProfile.Performance, icono: Iconos.rendimiento });
         return m;
     }
-    function poner(m) { Sys.sh('omarchy powerprofiles set autodetect "$1" >/dev/null 2>&1 || powerprofilesctl set "$1"', [m.id]) }
+    // El cambio va directo por D-Bus, así que se ve al instante. Que Omarchy lo recuerde tarda
+    // más y se hace después, una sola vez, con la última elección.
+    property string porRecordar: ""
+    function poner(m) {
+        PowerProfiles.profile = m.valor;
+        porRecordar = m.id;
+        recordar.restart();
+    }
+    Timer {
+        id: recordar
+        interval: 600
+        onTriggered: Sys.sh('omarchy powerprofiles set autodetect "$1" >/dev/null 2>&1', [p.porRecordar])
+    }
     onTeclas: ev => {
         const paso = ev.key === Qt.Key_Right ? 1 : ev.key === Qt.Key_Left ? -1 : 0;
         if (!paso) return;
