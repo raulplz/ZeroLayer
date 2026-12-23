@@ -17,6 +17,10 @@ Singleton {
     readonly property string candado: g(0xf033e)
     readonly property string buscar: g(0xf0450)
     readonly property string ventana: g(0xf05b2)
+    // Modos de energía: hoja, balanza y cohete.
+    readonly property string ahorro: g(0xf032a)
+    readonly property string equilibrado: g(0xf05d1)
+    readonly property string rendimiento: g(0xf14de)
     readonly property string bt: g(0xf00af)
     readonly property string btConectado: g(0xf00b1)
     readonly property string btApagado: g(0xf00b2)
